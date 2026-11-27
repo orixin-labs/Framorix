@@ -65,9 +65,9 @@ export default function HomePage() {
       >
         <div className="mx-auto mb-10 max-w-5xl text-center">
           <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-5xl sm:leading-[1.15] dark:text-white">
-            Remove AI Labels &amp; EXIF Metadata.
+            Remove AI Labels
             <span className="mt-1.5 block text-emerald-700 dark:text-emerald-400">
-              AI Upscale, Crop, Resize &amp; More.
+              AI Upscale, Crop, Resize
             </span>
           </h1>
           <p className="mx-auto mt-4 max-w-3xl text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-400">

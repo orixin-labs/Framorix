@@ -15,15 +15,20 @@ export function Footer() {
               <span className="text-base font-bold tracking-tight text-slate-900 dark:text-white">
                 Framorix
               </span>
-              <span className="rounded-md bg-emerald-50 px-2 py-0.5 font-mono text-[11px] font-medium text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400">
-                MIT Open Source
+              <span className="text-[11px] sm:text-xs whitespace-nowrap text-slate-500 dark:text-slate-400">
+                by Orixin Labs
               </span>
             </div>
             <p className="max-w-lg text-sm text-slate-600 dark:text-slate-400">
-              Framorix is a free, open-source utility by Orixin Labs to
+              Framorix is a free, open-source browser utility by Orixin Labs to
               remove AI labels and EXIF metadata, AI upscale, crop, resize,
               export Base64 code, and generate favicon packages.
             </p>
+            <div className="pt-1">
+              <span className="mt-3 inline-flex rounded-md bg-emerald-50 px-2 py-0.5 font-mono text-[11px] font-medium text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400">
+                MIT Open Source
+              </span>
+            </div>
           </div>
 
           <nav

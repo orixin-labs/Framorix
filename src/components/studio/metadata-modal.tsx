@@ -44,7 +44,21 @@ export function MetadataModal({
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", handleKey);
-    return () => window.removeEventListener("keydown", handleKey);
+    const html = document.documentElement;
+    const body = document.body;
+    const prevHtml = html.style.overflow;
+    const prevBody = body.style.overflow;
+    html.style.overflow = "hidden";
+    body.style.overflow = "hidden";
+    html.style.overscrollBehavior = "none";
+    body.style.overscrollBehavior = "none";
+    return () => {
+      window.removeEventListener("keydown", handleKey);
+      html.style.overflow = prevHtml;
+      body.style.overflow = prevBody;
+      html.style.overscrollBehavior = "";
+      body.style.overscrollBehavior = "";
+    };
   }, [open, onClose]);
 
   useEffect(() => {
@@ -104,7 +118,7 @@ export function MetadataModal({
               <h2 className="text-base font-bold text-slate-900 dark:text-white">
                 Complete Image Metadata
               </h2>
-              <span className="rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+              <span className="whitespace-nowrap shrink-0 rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                 {fields.length} fields
               </span>
             </div>
@@ -192,7 +206,10 @@ export function MetadataModal({
           </div>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        <div
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+          style={{ overscrollBehavior: "contain" }}
+        >
           {visible.length === 0 ? (
             <p className="p-6 text-center text-sm text-slate-500 dark:text-slate-400">
               No metadata fields match your filters.
@@ -212,7 +229,7 @@ export function MetadataModal({
                     <td className="px-4 py-2 text-xs font-medium text-slate-700 dark:text-slate-200">
                       {f.label}
                     </td>
-                    <td className="px-4 py-2 font-mono text-xs break-words text-slate-600 dark:text-slate-300">
+                    <td className="px-4 py-2 font-mono text-xs break-all text-slate-600 dark:text-slate-300">
                       {f.value}
                     </td>
                     <td className="px-4 py-2">

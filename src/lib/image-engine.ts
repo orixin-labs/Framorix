@@ -987,10 +987,15 @@ export async function processStudioImage(
     previewUrl = URL.createObjectURL(pngBlob);
     downloadUrl = URL.createObjectURL(pkg.zipBlob);
   } else if (requested === "svg") {
-    const pngDataUrl = finalCanvas.toDataURL("image/png");
-    const svgDoc = `<svg xmlns="http://www.w3.org/2000/svg" width="${targetWidth}" height="${targetHeight}" viewBox="0 0 ${targetWidth} ${targetHeight}"><image href="${pngDataUrl}" width="${targetWidth}" height="${targetHeight}" /></svg>`;
+    let embedded = finalCanvas.toDataURL("image/webp", config.quality);
+    if (!embedded.startsWith("data:image")) {
+      embedded = finalCanvas.toDataURL("image/jpeg", config.quality);
+    }
+    const svgDoc = `<svg xmlns="http://www.w3.org/2000/svg" width="${targetWidth}" height="${targetHeight}" viewBox="0 0 ${targetWidth} ${targetHeight}"><image href="${embedded}" width="${targetWidth}" height="${targetHeight}" /></svg>`;
     finalBlob = new Blob([svgDoc], { type: "image/svg+xml" });
     outputMime = "image/svg+xml";
+    const rasterBlob = await encodeCanvas(finalCanvas, "image/webp", config.quality);
+    previewUrl = URL.createObjectURL(rasterBlob);
   } else if (requested === "base64") {
     let uri = finalCanvas.toDataURL("image/webp", config.quality);
     if (!uri.startsWith("data:image")) {

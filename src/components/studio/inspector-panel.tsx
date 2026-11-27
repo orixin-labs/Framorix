@@ -239,6 +239,7 @@ export function InspectorPanel({
     config.outputFormat === "jpeg" ||
     config.outputFormat === "webp" ||
     config.outputFormat === "avif" ||
+    config.outputFormat === "svg" ||
     (config.outputFormat === "original" &&
       /image\/(jpeg|webp|avif)/.test(asset.file.type));
 
@@ -399,14 +400,6 @@ export function InspectorPanel({
                 </div>
               )}
 
-              {asset.detectedMetadata.tags.length > 0 && (
-                <div className="mt-2 flex flex-wrap gap-1">
-                  {asset.detectedMetadata.tags.map((tag) => (
-                    <span key={tag} className="rounded bg-amber-200/70 px-1.5 py-0.5 font-mono text-[10px] font-medium text-amber-950 dark:bg-amber-500/20 dark:text-amber-200">{tag}</span>
-                  ))}
-                </div>
-              )}
-
               <button
                 type="button"
                 onClick={() => setMetadataOpen(true)}
@@ -484,23 +477,15 @@ export function InspectorPanel({
             )}
 
             {config.outputFormat === "base64" && (
-              <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-[#111622]">
+              <div className="mt-3.5 border-t border-slate-200/80 pt-3.5 dark:border-slate-800/80">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex gap-1">
-                    {(["data", "html", "css"] as Base64Tab[]).map((t) => (
-                      <button
-                        key={t}
-                        type="button"
-                        onClick={() => setBase64Tab(t)}
-                        className={`rounded-md px-2 py-1 text-[11px] font-semibold transition-colors ${
-                          base64Tab === t
-                            ? "bg-slate-900 text-white dark:bg-emerald-600"
-                            : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
-                        }`}
-                      >
-                        {t === "data" ? "Data URI" : t === "html" ? "HTML <img>" : "CSS url()"}
-                      </button>
-                    ))}
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="text-xs font-semibold text-slate-900 dark:text-white whitespace-nowrap">
+                      Base64 Code
+                    </span>
+                    <span className="font-mono text-[10px] text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                      {(base64Code.length / 1024).toFixed(1)} KB
+                    </span>
                   </div>
                   <button
                     type="button"
@@ -512,7 +497,7 @@ export function InspectorPanel({
                         setCopied(false);
                       }
                     }}
-                    className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-[#0B0F19] dark:text-slate-200 dark:hover:bg-slate-800"
+                    className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-[#0B0F19] dark:text-slate-200 dark:hover:bg-slate-800"
                   >
                     {copied ? (
                       <>
@@ -527,20 +512,33 @@ export function InspectorPanel({
                     )}
                   </button>
                 </div>
-                <pre className="max-h-24 overflow-y-auto select-all rounded-lg bg-slate-50 p-2 font-mono text-[10px] break-all text-slate-700 dark:bg-[#0B0F19] dark:text-slate-300">
-{base64Uri ? codePlaceholder(base64Code) : isProcessing ? "Generating Base64 code..." : "No code available yet."}
+                <div className="mt-2 grid grid-cols-3 gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800/80">
+                  {(["data", "html", "css"] as Base64Tab[]).map((t) => (
+                    <button
+                      key={t}
+                      type="button"
+                      onClick={() => setBase64Tab(t)}
+                      className={`whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-semibold transition-colors ${
+                        base64Tab === t
+                          ? "bg-slate-900 text-white dark:bg-emerald-600"
+                          : "text-slate-600 hover:bg-slate-200/70 dark:text-slate-300 dark:hover:bg-slate-700/70"
+                      }`}
+                    >
+                      {t === "data" ? "Data URI" : t === "html" ? "HTML <img>" : "CSS url()"}
+                    </button>
+                  ))}
+                </div>
+                <pre className="mt-2 max-h-24 overflow-y-auto select-all break-all rounded-lg border border-slate-200/90 bg-slate-50 p-2.5 font-mono text-xs leading-relaxed text-slate-800 dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-200">
+{base64Uri ? (base64Code.length > 220 ? `${base64Code.slice(0, 220)}...` : base64Code) : isProcessing ? "Generating Base64 code..." : "No code available yet."}
                 </pre>
-                <p className="font-mono text-[10px] text-slate-500 dark:text-slate-400">
-                  {base64Code.length.toLocaleString()} chars ({(base64Code.length / 1024).toFixed(1)} KB)
-                </p>
               </div>
             )}
 
             {config.outputFormat === "favicon" && processed?.faviconHtmlSnippet && (
-              <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-[#111622]">
+              <div className="mt-3.5 border-t border-slate-200/80 pt-3.5 dark:border-slate-800/80">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-slate-900 dark:text-white">
-                    Favicon &amp; Manifest Package
+                  <span className="text-xs font-semibold text-slate-900 dark:text-white whitespace-nowrap">
+                    Favicon &amp; Manifest
                   </span>
                   <button
                     type="button"
@@ -554,7 +552,7 @@ export function InspectorPanel({
                         setFaviconCopied(false);
                       }
                     }}
-                    className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-[#0B0F19] dark:text-slate-200 dark:hover:bg-slate-800"
+                    className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-[#0B0F19] dark:text-slate-200 dark:hover:bg-slate-800"
                   >
                     {faviconCopied ? (
                       <>
@@ -569,16 +567,25 @@ export function InspectorPanel({
                     )}
                   </button>
                 </div>
-                <ul className="grid grid-cols-2 gap-x-3 gap-y-1 font-mono text-[10px] text-slate-600 dark:text-slate-300">
-                  <li>favicon.ico [16/32/48]</li>
-                  <li>favicon-16x16.png</li>
-                  <li>favicon-32x32.png</li>
-                  <li>apple-touch-icon.png (180x180)</li>
-                  <li>android-chrome-192x192.png</li>
-                  <li>android-chrome-512x512.png</li>
-                  <li>site.webmanifest</li>
-                </ul>
-                <pre className="max-h-24 overflow-y-auto select-all rounded-lg bg-slate-50 p-2 font-mono text-[10px] break-all text-slate-700 dark:bg-[#0B0F19] dark:text-slate-300">
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {[
+                    "favicon.ico (16/32/48)",
+                    "16×16 PNG",
+                    "32×32 PNG",
+                    "180×180 Apple",
+                    "192×192 Android",
+                    "512×512 Android",
+                    "site.webmanifest",
+                  ].map((badge) => (
+                    <span
+                      key={badge}
+                      className="whitespace-nowrap rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[10px] text-slate-600 dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-300"
+                    >
+                      {badge}
+                    </span>
+                  ))}
+                </div>
+                <pre className="mt-2 overflow-x-auto overscroll-x-contain whitespace-pre rounded-lg border border-slate-200/90 bg-slate-50 p-2.5 font-mono text-[11px] leading-relaxed text-slate-800 dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-200">
 {processed.faviconHtmlSnippet}
                 </pre>
               </div>

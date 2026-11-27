@@ -45,7 +45,7 @@ const ACCEPTED_TYPES = [
 const DEFAULT_CONFIG: StudioEditConfig = {
   stripMetadata: true,
   outputFormat: "original",
-  quality: 0.94,
+  quality: 0.85,
   aspectPreset: "free",
   crop: { x: 0, y: 0, width: 1, height: 1 },
   transform: {
@@ -94,6 +94,30 @@ export function ImageStudio() {
   const downloadUrlRef = useRef<Nullable<string>>(null);
   const transformedUrlRef = useRef<Nullable<string>>(null);
   const assetUrlRef = useRef<Nullable<string>>(null);
+  const dropWrapperRef = useRef<HTMLDivElement | null>(null);
+  const lastUploadAtRef = useRef(0);
+
+  useEffect(() => {
+    const wrapper = dropWrapperRef.current;
+    if (!wrapper) return;
+    const enforce = () => {
+      const input = wrapper.querySelector(
+        'input[type="file"]'
+      ) as HTMLInputElement | null;
+      if (input) {
+        input.multiple = false;
+        input.removeAttribute("multiple");
+      }
+    };
+    enforce();
+    const observer = new MutationObserver(enforce);
+    observer.observe(wrapper, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [asset]);
+
+  useEffect(() => {
+    setIsComparing(false);
+  }, [config.outputFormat]);
 
   const loadIncomingFile = useCallback(async (file: File) => {
     setError(null);
@@ -301,7 +325,21 @@ export function ImageStudio() {
       if (e.key === "Escape") setIsLightboxOpen(false);
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    const html = document.documentElement;
+    const body = document.body;
+    const prevHtml = html.style.overflow;
+    const prevBody = body.style.overflow;
+    html.style.overflow = "hidden";
+    body.style.overflow = "hidden";
+    html.style.overscrollBehavior = "none";
+    body.style.overscrollBehavior = "none";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      html.style.overflow = prevHtml;
+      body.style.overflow = prevBody;
+      html.style.overscrollBehavior = "";
+      body.style.overscrollBehavior = "";
+    };
   }, [isLightboxOpen]);
 
   const handleExport = () => {
@@ -349,12 +387,18 @@ export function ImageStudio() {
         )}
 
         <div className="mx-auto flex w-full max-w-2xl flex-col items-center justify-center">
-          <div className="framorix-drop-wrapper mx-auto w-full max-w-lg">
+          <div ref={dropWrapperRef} className="framorix-drop-wrapper mx-auto w-full max-w-lg">
             <FileDrop
               className="mx-auto w-full max-w-lg"
               accept={ACCEPTED_TYPES}
               maxSize={MAX_FILE_BYTES}
               upload={async (file, progress) => {
+                const now = Date.now();
+                if (now - lastUploadAtRef.current < 500) {
+                  setError("Please select one image at a time.");
+                  return;
+                }
+                lastUploadAtRef.current = now;
                 const start = performance.now();
                 const duration = 300;
                 await new Promise<void>((resolve) => {
