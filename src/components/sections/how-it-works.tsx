@@ -31,14 +31,14 @@ export function HowItWorks() {
       aria-labelledby="how-it-works-heading"
       className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14"
     >
-      <div className="mx-auto max-w-2xl text-center">
+      <div className="mx-auto max-w-4xl text-center">
         <h2
           id="how-it-works-heading"
           className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white"
         >
           Built for speed, precision, and privacy
         </h2>
-        <p className="mt-3 text-sm text-slate-600 sm:text-base dark:text-slate-400">
+        <p className="mt-3 text-sm text-slate-600 sm:text-base md:whitespace-nowrap dark:text-slate-400">
           Use one tool or combine metadata cleaning, cropping, resizing, and AI
           upscaling in a single pass.
         </p>
