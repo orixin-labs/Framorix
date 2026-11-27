@@ -14,7 +14,9 @@ interface CropCanvasProps {
   onChangeCrop: (nextCrop: CropRect) => void;
 }
 
-type DragMode = Nullable<"move" | "nw" | "ne" | "sw" | "se">;
+type DragMode = Nullable<
+  "move" | "nw" | "ne" | "sw" | "se" | "n" | "s" | "e" | "w"
+>;
 
 interface DragSnapshot {
   clientX: number;
@@ -124,6 +126,11 @@ export function CropCanvas({
   ) => {
     e.preventDefault();
     e.stopPropagation();
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // ignore capture errors on older browsers
+    }
     const rect = stageRef.current?.getBoundingClientRect();
     if (!rect || rect.width <= 0 || rect.height <= 0) return;
 
@@ -268,7 +275,11 @@ export function CropCanvas({
   }, [dragMode, handlePointerMove]);
 
   return (
-    <div ref={containerRef} className="flex h-full w-full items-center justify-center p-2 select-none">
+    <div
+      ref={containerRef}
+      style={{ touchAction: "none" }}
+      className="flex h-full w-full items-center justify-center p-2 select-none touch-none"
+    >
       <div
         ref={stageRef}
         style={box ? { width: box.w, height: box.h } : undefined}
@@ -289,8 +300,9 @@ export function CropCanvas({
             width: `${crop.width * 100}%`,
             height: `${crop.height * 100}%`,
             boxShadow: "0 0 0 9999px rgba(11, 15, 25, 0.58)",
+            touchAction: "none",
           }}
-          className="absolute cursor-move border-2 border-white"
+          className="absolute cursor-move border-2 border-white touch-none"
         >
           <div className="pointer-events-none absolute inset-0 grid grid-cols-3 grid-rows-3">
             <div className="border-r border-b border-white/30" />
@@ -307,23 +319,68 @@ export function CropCanvas({
           <div
             onPointerDown={(e) => startDrag(e, "nw")}
             aria-label="Resize top-left crop handle"
-            className="absolute -top-2 -left-2 h-4 w-4 cursor-nwse-resize rounded-full border-2 border-slate-900 bg-white shadow-sm"
-          />
+            style={{ touchAction: "none" }}
+            className="absolute -top-3 -left-3 flex h-6 w-6 touch-none items-center justify-center cursor-nwse-resize"
+          >
+            <span className="h-3.5 w-3.5 rounded-full border-2 border-slate-900 bg-white shadow-sm"/>
+          </div>
           <div
             onPointerDown={(e) => startDrag(e, "ne")}
             aria-label="Resize top-right crop handle"
-            className="absolute -top-2 -right-2 h-4 w-4 cursor-nesw-resize rounded-full border-2 border-slate-900 bg-white shadow-sm"
-          />
+            style={{ touchAction: "none" }}
+            className="absolute -top-3 -right-3 flex h-6 w-6 touch-none items-center justify-center cursor-nesw-resize"
+          >
+            <span className="h-3.5 w-3.5 rounded-full border-2 border-slate-900 bg-white shadow-sm"/>
+          </div>
           <div
             onPointerDown={(e) => startDrag(e, "sw")}
             aria-label="Resize bottom-left crop handle"
-            className="absolute -bottom-2 -left-2 h-4 w-4 cursor-nesw-resize rounded-full border-2 border-slate-900 bg-white shadow-sm"
-          />
+            style={{ touchAction: "none" }}
+            className="absolute -bottom-3 -left-3 flex h-6 w-6 touch-none items-center justify-center cursor-nesw-resize"
+          >
+            <span className="h-3.5 w-3.5 rounded-full border-2 border-slate-900 bg-white shadow-sm"/>
+          </div>
           <div
             onPointerDown={(e) => startDrag(e, "se")}
             aria-label="Resize bottom-right crop handle"
-            className="absolute -bottom-2 -right-2 h-4 w-4 cursor-nwse-resize rounded-full border-2 border-slate-900 bg-white shadow-sm"
-          />
+            style={{ touchAction: "none" }}
+            className="absolute -bottom-3 -right-3 flex h-6 w-6 touch-none items-center justify-center cursor-nwse-resize"
+          >
+            <span className="h-3.5 w-3.5 rounded-full border-2 border-slate-900 bg-white shadow-sm"/>
+          </div>
+
+          <div
+            onPointerDown={(e) => startDrag(e, "n")}
+            aria-label="Resize top edge crop handle"
+            style={{ touchAction: "none" }}
+            className="absolute -top-3 left-1/2 flex h-6 w-6 -translate-x-1/2 touch-none items-center justify-center cursor-ns-resize"
+          >
+            <span className="h-1 w-4 rounded-full bg-white shadow-sm"/>
+          </div>
+          <div
+            onPointerDown={(e) => startDrag(e, "s")}
+            aria-label="Resize bottom edge crop handle"
+            style={{ touchAction: "none" }}
+            className="absolute -bottom-3 left-1/2 flex h-6 w-6 -translate-x-1/2 touch-none items-center justify-center cursor-ns-resize"
+          >
+            <span className="h-1 w-4 rounded-full bg-white shadow-sm"/>
+          </div>
+          <div
+            onPointerDown={(e) => startDrag(e, "w")}
+            aria-label="Resize left edge crop handle"
+            style={{ touchAction: "none" }}
+            className="absolute top-1/2 -left-3 flex h-6 w-6 -translate-y-1/2 touch-none items-center justify-center cursor-ew-resize"
+          >
+            <span className="h-4 w-1 rounded-full bg-white shadow-sm"/>
+          </div>
+          <div
+            onPointerDown={(e) => startDrag(e, "e")}
+            aria-label="Resize right edge crop handle"
+            style={{ touchAction: "none" }}
+            className="absolute top-1/2 -right-3 flex h-6 w-6 -translate-y-1/2 touch-none items-center justify-center cursor-ew-resize"
+          >
+            <span className="h-4 w-1 rounded-full bg-white shadow-sm"/>
+          </div>
         </div>
       </div>
     </div>

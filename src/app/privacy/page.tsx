@@ -77,10 +77,13 @@ export default function PrivacyPolicyPage() {
             Framorix is 100% open-source under the MIT License, allowing anyone
             to inspect the source code on GitHub and verify that no image data
             leaves the browser. The static web application is hosted on Vercel
-            and routed through Cloudflare DNS. Like all standard web
-            infrastructure, these providers may temporarily process anonymized
-            connection metadata (such as HTTP request headers and aggregate
-            bandwidth metrics) strictly to serve the website securely.
+            and routed through Cloudflare DNS. Framorix uses cookie-free Vercel
+            Web Analytics and Speed Insights to measure aggregate page views and
+            Core Web Vitals performance without tracking personal identities or
+            accessing any image files. Like all standard web infrastructure,
+            these providers may temporarily process anonymized connection
+            metadata (such as HTTP request headers and aggregate bandwidth
+            metrics) strictly to serve the website securely.
           </p>
         </section>
 

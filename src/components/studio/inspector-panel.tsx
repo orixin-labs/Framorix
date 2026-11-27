@@ -50,6 +50,7 @@ interface InspectorPanelProps {
   croppedWidth: number;
   croppedHeight: number;
   processed?: ProcessedOutput | null;
+  isProcessing?: boolean;
   onChangeTab: (tab: StudioTab) => void;
   onUpdateConfig: (updater: (prev: StudioEditConfig) => StudioEditConfig) => void;
 }
@@ -115,6 +116,7 @@ export function InspectorPanel({
   croppedWidth,
   croppedHeight,
   processed,
+  isProcessing,
   onChangeTab,
   onUpdateConfig,
 }: InspectorPanelProps) {
@@ -321,7 +323,7 @@ export function InspectorPanel({
   const cropPxH = Math.max(1, Math.round(config.crop.height * transformedHeight));
 
   return (
-    <div className="flex flex-col rounded-xl border border-slate-200 bg-slate-50/70 dark:border-slate-800 dark:bg-[#0B0F19]/80">
+    <div className="flex flex-col">
       <div
         role="tablist"
         aria-label="Image editing tools"
@@ -415,7 +417,7 @@ export function InspectorPanel({
               </button>
             </div>
 
-            <div className="flex items-start justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-[#111622]">
+            <div className="flex items-start justify-between gap-3 border-b border-slate-200/70 py-3 dark:border-slate-800/70">
               <div className="space-y-0.5">
                 <span className="flex items-center gap-1 text-sm font-semibold text-slate-900 dark:text-white">
                   Strip Metadata &amp; AI Info
@@ -481,7 +483,7 @@ export function InspectorPanel({
               </div>
             )}
 
-            {config.outputFormat === "base64" && processed?.base64DataUri && (
+            {config.outputFormat === "base64" && (
               <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-[#111622]">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex gap-1">
@@ -526,7 +528,7 @@ export function InspectorPanel({
                   </button>
                 </div>
                 <pre className="max-h-24 overflow-y-auto select-all rounded-lg bg-slate-50 p-2 font-mono text-[10px] break-all text-slate-700 dark:bg-[#0B0F19] dark:text-slate-300">
-{codePlaceholder(base64Code)}
+{base64Uri ? codePlaceholder(base64Code) : isProcessing ? "Generating Base64 code..." : "No code available yet."}
                 </pre>
                 <p className="font-mono text-[10px] text-slate-500 dark:text-slate-400">
                   {base64Code.length.toLocaleString()} chars ({(base64Code.length / 1024).toFixed(1)} KB)
@@ -1044,7 +1046,7 @@ export function InspectorPanel({
               </div>
             </div>
 
-            <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 dark:border-slate-800 dark:bg-[#111622]">
+            <div className="flex items-center justify-between border-b border-slate-200/70 py-2.5 dark:border-slate-800/70">
               <div className="flex items-center gap-1.5">
                 <Sparkles className="h-3.5 w-3.5 text-fuchsia-600 dark:text-fuchsia-400"/>
                 <span className="flex items-center gap-1 text-xs font-medium text-slate-700 dark:text-slate-300">

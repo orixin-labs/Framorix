@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Info } from "lucide-react";
 
 interface InfoTooltipProps {
@@ -9,16 +10,55 @@ interface InfoTooltipProps {
   className?: string;
 }
 
-export function InfoTooltip({ text, align = "right", className }: InfoTooltipProps) {
+export function InfoTooltip({ text, className }: InfoTooltipProps) {
   const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLSpanElement>(null);
+  const [mounted, setMounted] = useState(false);
+  const [coords, setCoords] = useState<{ top: number; left: number; width: number } | null>(null);
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const tipRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!open || !mounted) return;
+
+    const place = () => {
+      const btn = btnRef.current;
+      if (!btn) return;
+      const rect = btn.getBoundingClientRect();
+      const margin = 12;
+      const tooltipWidth = Math.min(264, window.innerWidth - margin * 2);
+      const tooltipHeight = tipRef.current?.offsetHeight ?? 80;
+
+      let left = rect.left + rect.width / 2 - tooltipWidth / 2;
+      left = Math.max(margin, Math.min(left, window.innerWidth - tooltipWidth - margin));
+
+      let top = rect.bottom + 8;
+      if (top + tooltipHeight > window.innerHeight - margin) {
+        top = rect.top - tooltipHeight - 8;
+      }
+      if (top < margin) top = margin;
+
+      setCoords({ top, left, width: tooltipWidth });
+    };
+
+    place();
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    return () => {
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
+    };
+  }, [open, mounted, text]);
 
   useEffect(() => {
     if (!open) return;
     const onDoc = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
+      const t = e.target as Node;
+      if (btnRef.current?.contains(t) || tipRef.current?.contains(t)) return;
+      setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
@@ -31,21 +71,14 @@ export function InfoTooltip({ text, align = "right", className }: InfoTooltipPro
     };
   }, [open]);
 
-  const pos =
-    align === "right"
-      ? "right-0"
-      : align === "center"
-      ? "left-1/2 -translate-x-1/2"
-      : "left-0";
-
   return (
     <span
-      ref={ref}
       className={`relative inline-flex ${className ?? ""}`}
       onMouseEnter={() => setOpen(true)}
       onMouseLeave={() => setOpen(false)}
     >
       <button
+        ref={btnRef}
         type="button"
         aria-label="More info"
         onFocus={() => setOpen(true)}
@@ -58,15 +91,26 @@ export function InfoTooltip({ text, align = "right", className }: InfoTooltipPro
       >
         <Info className="h-3.5 w-3.5"/>
       </button>
-      {open && (
-        <span
-          role="tooltip"
-          style={{ textTransform: "none" }}
-          className={`absolute z-50 mt-1 w-56 ${pos} normal-case tracking-normal font-normal text-left leading-relaxed rounded-lg bg-slate-900 px-2.5 py-2 text-[11px] text-white shadow-lg dark:bg-slate-700`}
-        >
-          {text}
-        </span>
-      )}
+      {open &&
+        mounted &&
+        coords &&
+        createPortal(
+          <span
+            ref={tipRef}
+            role="tooltip"
+            style={{
+              position: "fixed",
+              top: coords.top,
+              left: coords.left,
+              width: coords.width,
+              textTransform: "none",
+            }}
+            className="z-[60] normal-case tracking-normal font-normal text-left leading-relaxed rounded-lg bg-slate-900 px-2.5 py-2 text-[11px] text-white shadow-lg dark:bg-slate-700"
+          >
+            {text}
+          </span>,
+          document.body
+        )}
     </span>
   );
 }

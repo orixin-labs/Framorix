@@ -992,7 +992,11 @@ export async function processStudioImage(
     finalBlob = new Blob([svgDoc], { type: "image/svg+xml" });
     outputMime = "image/svg+xml";
   } else if (requested === "base64") {
-    base64DataUri = finalCanvas.toDataURL("image/webp", config.quality);
+    let uri = finalCanvas.toDataURL("image/webp", config.quality);
+    if (!uri.startsWith("data:image")) {
+      uri = finalCanvas.toDataURL("image/png");
+    }
+    base64DataUri = uri;
     finalBlob = new Blob([base64DataUri], {
       type: "text/plain;charset=utf-8",
     });

@@ -424,6 +424,7 @@ export function ImageStudio() {
     croppedWidth: croppedDims.width,
     croppedHeight: croppedDims.height,
     processed: output,
+    isProcessing,
     onChangeTab: setActiveTab,
     onUpdateConfig: (updater: (prev: StudioEditConfig) => StudioEditConfig) =>
       setConfig(updater),
@@ -580,7 +581,7 @@ export function ImageStudio() {
             )}
           </div>
 
-          <div className="flex flex-col justify-between gap-5 border-t border-slate-200 p-4 sm:p-6 lg:col-span-5 lg:border-t-0 lg:border-l dark:border-slate-800">
+          <div className="flex flex-col justify-between gap-5 border-t border-slate-200 px-3.5 py-4 sm:p-5 lg:col-span-5 lg:border-t-0 lg:border-l dark:border-slate-800">
             <InspectorPanel {...inspectorProps}/>
 
             <div className="space-y-4">
