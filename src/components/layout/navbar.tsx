@@ -40,7 +40,7 @@ export function Navbar() {
           </nav>
 
           <a
-            href="https://github.com/orixinlabs/framorix"
+            href="https://github.com/orixin-labs/Framorix"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="View Framorix open-source repository on GitHub"

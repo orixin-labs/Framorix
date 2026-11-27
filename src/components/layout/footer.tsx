@@ -37,7 +37,7 @@ export function Footer() {
               Terms of Use
             </Link>
             <a
-              href="https://github.com/orixinlabs/framorix"
+              href="https://github.com/orixin-labs/framorix"
               target="_blank"
               rel="noopener noreferrer"
               className="transition-colors hover:text-slate-900 dark:hover:text-white"

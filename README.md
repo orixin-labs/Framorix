@@ -5,7 +5,7 @@
 Framorix is a free, open source, browser based image utility built by **Orixin Labs**. All image processing runs locally inside your browser. Your photos are never uploaded to any server.
 
 **Live app:** https://framorix.orixinlabs.com
-**Repository:** https://github.com/orixinlabs/framorix
+**Repository:** https://github.com/orixin-labs/framorix
 **Orixin Labs:** https://orixinlabs.com
 
 ## Overview
