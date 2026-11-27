@@ -1,0 +1,28 @@
+# Framorix
+
+> Framorix (https://framorix.orixinlabs.com) is a free, open-source, privacy-first image utility by Orixin Labs. All metadata removal, AI upscaling, cropping, resizing, Base64 encoding, and favicon package generation run 100% locally in the user's browser with no server uploads, no accounts, no cookies, and no watermarks.
+
+## Primary Use Cases & Who Framorix Is For
+
+### 1. AI Provenance & Metadata Removal (Creators & Privacy-Conscious Users)
+- Remove AI content labels and C2PA Content Credentials (Midjourney, DALL-E, Adobe Firefly, Stable Diffusion, ComfyUI, Google Imagen, FLUX) locally without re-uploading photos to third-party servers.
+- Strip EXIF camera metadata, GPS location coordinates, and XMP tags before sharing photos online.
+- Inspect complete embedded binary metadata with category filtering and JSON export.
+
+### 2. Photo Editing, Compression & AI Super-Resolution (Photographers, Designers & Everyday Users)
+- Upscale low-resolution photos 2x or 4x locally using Real-ESRGAN 4x neural models (WebGPU/WASM) with adjustable Power Level and GFPGAN v1.4 Portrait Face Enhancement.
+- Crop images with 10 aspect ratio presets (1:1, 4:5, 9:16, 16:9, 3:2, 2:3, 4:3, 3:4, Original, Free) or exact pixel dimensions, plus lossless 90-degree rotation and flipping.
+- Resize images from 10% to 400% using Lanczos-3, Mitchell-Netravali, Bicubic, Bilinear, or Nearest Neighbor resampling.
+- Compress images to fit an exact maximum KB file size target, and write physical print resolution headers (72 to 1200 PPI) into JPG (JFIF APP0) and PNG (pHYs).
+
+### 3. Frontend & Web Developer Assets (Web Developers)
+- Convert images into copy-ready Base64 Data URIs, HTML `<img>` tags, and CSS `url()` snippets locally.
+- Generate a complete Favicon & PWA Icon ZIP package (`favicon.ico` 16/32/48, 16x16, 32x32, 180x180 Apple Touch Icon, 192x192 & 512x512 Android icons, `site.webmanifest`, and HTML `<head>` snippet) from any PNG, JPG, WebP, or SVG.
+
+## Pages & Resources
+
+- [Framorix Studio](https://framorix.orixinlabs.com/): Main client-side image studio and tool workspace.
+- [Privacy Policy](https://framorix.orixinlabs.com/privacy): Details on local browser processing, no server uploads, and no cookies.
+- [Terms of Use](https://framorix.orixinlabs.com/terms): MIT open-source licensing and usage terms.
+- [GitHub Repository](https://github.com/orixin-labs/framorix): Full open-source codebase.
+- [Orixin Labs](https://orixinlabs.com): Parent studio behind Framorix.

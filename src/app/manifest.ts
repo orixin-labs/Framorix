@@ -9,7 +9,7 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/",
     display: "standalone",
     background_color: "#F8FAFC",
-    theme_color: "#059669",
+    theme_color: "#0284C7",
     icons: [
       {
         src: "/android-chrome-192x192.png",

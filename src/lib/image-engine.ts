@@ -817,7 +817,8 @@ export async function enforceMaxFileSize(
 export async function processStudioImage(
   asset: SourceImageAsset,
   config: StudioEditConfig,
-  onAiProgress?: (percent: number) => void
+  onAiProgress?: (percent: number) => void,
+  signal?: AbortSignal
 ): Promise<ProcessedOutput> {
   const noTransform = isNeutralTransform(config.transform);
   const noCrop = isFullCrop(config.crop);
@@ -945,7 +946,8 @@ export async function processStudioImage(
         targetHeight,
         config.upscalePower / 100,
         config.faceEnhance,
-        onAiProgress
+        onAiProgress,
+        signal
       );
       if (neuralCanvasCache.size >= NEURAL_CACHE_LIMIT) {
         const oldest = neuralCanvasCache.keys().next().value;

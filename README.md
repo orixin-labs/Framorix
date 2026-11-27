@@ -1,69 +1,56 @@
 # Framorix
 
-**Remove AI Labels & EXIF Metadata. Crop, Resize & Upscale for Free.**
+**Remove AI Labels & EXIF Metadata. AI Upscale, Crop, Resize & Generate Favicons Offline.**
 
-Framorix is a free, open source, browser based image utility built by **Orixin Labs**. All image processing runs locally inside your browser. Your photos are never uploaded to any server.
+Framorix is a free, open-source utility by **Orixin Labs**. Every operation runs locally inside your device memory using client-side JavaScript, HTML5 Canvas, and WebGPU/WASM neural networks. Your photos are never uploaded to any server.
 
-**Live app:** https://framorix.orixinlabs.com
-**Repository:** https://github.com/orixin-labs/framorix
-**Orixin Labs:** https://orixinlabs.com
+- **Live App:** [https://framorix.orixinlabs.com](https://framorix.orixinlabs.com)
+- **Repository:** [https://github.com/orixin-labs/framorix](https://github.com/orixin-labs/framorix)
+- **Orixin Labs:** [https://orixinlabs.com](https://orixinlabs.com)
 
 ## Overview
 
-Framorix strips hidden metadata and AI provenance labels, crops and rotates images losslessly, resizes with professional resampling kernels, patches print density headers, and upscales with client side neural networks. It is a single page app with no accounts, no sign up, and no watermarks.
+Framorix combines six essential image workflows into a single fast, installable Progressive Web App (PWA) with no accounts, no sign-ups, no cookies, and no watermarks:
 
-## Features
+1. **AI Label Removal:** Strips C2PA Content Credentials and generative AI provenance tags (Midjourney, DALL-E, Adobe Firefly, Stable Diffusion, ComfyUI, Google Imagen, FLUX).
+2. **EXIF Scrubbing:** Removes hidden EXIF camera specs, GPS coordinates, timestamps, and XMP headers while inspecting all embedded metadata fields.
+3. **AI Upscaling:** Upscales images 2x or 4x locally using tiled Real-ESRGAN 4x neural models with adjustable Power Level and optional GFPGAN v1.4 Portrait Face Enhancement.
+4. **Precision Crop:** Crops to 10 aspect ratio presets or exact custom pixel dimensions, with lossless 90-degree rotation and horizontal/vertical flipping.
+5. **Smart Resize:** Scales from 10% to 400% with 5 resampling kernels (Lanczos-3, Mitchell-Netravali, Bicubic, Bilinear, Nearest Neighbor), automatic target KB file-size compression, and physical print PPI header patching.
+6. **Base64 & Favicons:** Exports copy-ready Base64 snippets (Data URI, HTML `<img>`, CSS `url()`) or generates a complete multi-size Favicon and Web App Manifest ZIP package.
 
-### Metadata Inspector and Cleaner
-- Detects and strips EXIF, GPS, XMP, and C2PA Content Credentials.
-- Full binary metadata inspector with category filters, search, and copyable JSON.
-- Detects AI generator signatures such as Midjourney, DALL-E, Firefly, Stable Diffusion, ComfyUI, Imagen, and FLUX.
+## Key Features
 
-### Crop and Orientation Transform
-- 10 aspect presets: Free, Original, 1:1, 4:5, 9:16, 16:9, 3:2, 2:3, 4:3, and 3:4.
-- Custom crop to exact pixel dimensions.
-- Lossless 90 degree rotation and horizontal or vertical flipping.
+### Privacy-First Local Architecture
+- **No Server Uploads:** Files stay strictly inside your browser memory (`Blob` URLs) and are cleared when you close or refresh the tab.
+- **No Cookies or Tracking:** Zero HTTP cookies, ad trackers, or device fingerprinting.
+- **Offline-Ready PWA:** Installable on Android, iOS, Windows, and macOS via Service Worker caching. ONNX neural model weights cache locally in `CacheStorage` after first download so AI upscaling works offline.
 
-### Precision Resize
-- Scale from 10% to 400% with a live slider or exact pixel dimensions and aspect lock.
-- Five selectable resampling kernels ordered from fastest to best quality:
-  - Nearest Neighbor (fastest)
-  - Bilinear (fast)
-  - Bicubic (balanced)
-  - Mitchell-Netravali (smooth)
-  - Lanczos-3 (best, default)
-- Smart target file size limiter that tunes quality and scales down until the file fits your KB target.
+### Metadata Inspector & Cleaner
+- Parses and displays raw binary EXIF, GPS, XMP, ICC, and C2PA metadata categories with instant search and copyable JSON export.
+- One-toggle cleanup strips all identifying and AI provenance headers on export.
 
-### Print PPI Header Patching
-- Writes physical print density into JFIF APP0 for JPG and the pHYs chunk for PNG.
-- Live print size readout in inches and millimeters for 72 to 1200 PPI.
+### Studio Workflow & Sharing
+- **Hold to Compare:** Instant before-and-after canvas preview.
+- **Quick Mobile Share & Desktop Copy:** Native Web Share API integration on mobile devices and one-click clipboard image copy on desktop.
+- **Mobile Gesture Guard:** Edge back-gestures cleanly dismiss open modals or drawers without accidentally exiting the app.
+- **Light & Dark Studio Themes:** Built with Framorix Brand Cyan and AI Indigo-Purple accents.
 
-### AI Upscaling
-- Real-ESRGAN 4x neural super resolution running on WebGPU with WASM fallback.
-- Adjustable Power Level blends neural detail with natural grain to avoid a waxy or plastic look.
-- Optional GFPGAN v1.4 portrait face enhancement for crisp eyes, eyebrows, and hair.
-
-### Export Modes
-- Original, JPG, PNG, WebP, AVIF, SVG, Base64, and Favicon.
-- AVIF falls back to WebP when the browser cannot encode it.
-- Base64 produces copyable Data URI, HTML img, and CSS url() snippets.
-- Favicon produces a ZIP package with a multi size favicon.ico (16, 32, 48), 16x16 and 32x32 PNGs, a 180x180 Apple Touch Icon, 192x192 and 512x512 Android and PWA icons, and a site.webmanifest, plus copy ready HTML head tags.
-
-## Privacy and Security Architecture
-
-- Zero server uploads. Every operation runs in browser memory.
-- ONNX neural weights are cached in CacheStorage so they download once and work offline afterward.
-- Temporary Blob URLs are cleared when you close or refresh the tab.
+### Export Formats
+- **Raster:** Original, JPG, PNG, WebP, and AVIF (with automatic WebP fallback where browser AVIF encoding is unavailable).
+- **Vector:** Embedded SVG wrapper export.
+- **Developer Packages:**
+  - **Base64:** Data URI, `<img src="..." />`, and CSS `background-image: url(...)` snippets.
+  - **Favicon ZIP:** Multi-resolution `favicon.ico` (16x16, 32x32, 48x48), `favicon-16x16.png`, `favicon-32x32.png`, `apple-touch-icon.png` (180x180), `android-chrome-192x192.png`, `android-chrome-512x512.png`, `site.webmanifest`, and copy-ready HTML `<head>` tags.
 
 ## Tech Stack
 
-- Next.js 16 (App Router)
-- React 19
-- TypeScript
-- Tailwind CSS v4 and CSS Modules
-- ONNX Runtime Web (WebGPU and WASM)
-- Motion Brew and GSAP for animation
-- HTML5 Canvas API for pixel processing
+- **Framework:** Next.js 16 (App Router) & React 19
+- **Language:** TypeScript
+- **Styling:** Tailwind CSS v4 & CSS Modules
+- **AI Inference:** ONNX Runtime Web (WebGPU with WASM fallback)
+- **Image & Binary Engine:** HTML5 Canvas API, custom EXIF/JFIF/pHYs binary header parser & writer
+- **PWA:** Custom Service Worker (`public/sw.js`) & Web App Manifest (`src/app/manifest.ts`)
 
 ## Local Development
 
@@ -72,7 +59,7 @@ npm install
 npm run dev
 ```
 
-Open the local URL printed by Next.js in your browser.
+Open http://localhost:3000 in your browser.
 
 ## Production Build
 

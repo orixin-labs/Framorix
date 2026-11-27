@@ -20,6 +20,7 @@ import {
   ScanSearch,
   Copy,
   Check,
+  X,
 } from "lucide-react";
 import type {
   AspectRatioPreset,
@@ -51,6 +52,8 @@ interface InspectorPanelProps {
   croppedHeight: number;
   processed?: ProcessedOutput | null;
   isProcessing?: boolean;
+  isUpscaling?: boolean;
+  onCancelUpscale?: () => void;
   onChangeTab: (tab: StudioTab) => void;
   onUpdateConfig: (updater: (prev: StudioEditConfig) => StudioEditConfig) => void;
 }
@@ -117,6 +120,8 @@ export function InspectorPanel({
   croppedHeight,
   processed,
   isProcessing,
+  isUpscaling,
+  onCancelUpscale,
   onChangeTab,
   onUpdateConfig,
 }: InspectorPanelProps) {
@@ -345,7 +350,7 @@ export function InspectorPanel({
                   : "text-slate-600 hover:bg-white/60 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/50 dark:hover:text-slate-200"
               }`}
             >
-              {tab.icon}
+              <span className={tab.id === "upscale" && isActive ? "text-[#5235C6] dark:text-indigo-400" : ""}>{tab.icon}</span>
               <span>{tab.label}</span>
             </button>
           );
@@ -374,7 +379,7 @@ export function InspectorPanel({
                   </>
                 ) : (
                   <>
-                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0"/>
+                    <CheckCircle2 className="h-3.5 w-3.5 text-[#0284C7] dark:text-[#38BDF8] shrink-0"/>
                     <span>No EXIF or AI headers found</span>
                   </>
                 )}
@@ -389,13 +394,13 @@ export function InspectorPanel({
               {(hasExif || hasGps || hasAi) && (
                 <div className="mt-2 flex flex-wrap gap-1">
                   {hasExif && (
-                    <span className="rounded bg-emerald-200/70 px-1.5 py-0.5 font-mono text-[10px] font-medium text-emerald-950 dark:bg-emerald-500/20 dark:text-emerald-200">EXIF</span>
+                    <span className="rounded bg-sky-200/70 px-1.5 py-0.5 font-mono text-[10px] font-medium text-sky-950 dark:bg-sky-500/20 dark:text-sky-200">EXIF</span>
                   )}
                   {hasGps && (
                     <span className="rounded bg-amber-200/70 px-1.5 py-0.5 font-mono text-[10px] font-medium text-amber-950 dark:bg-amber-500/20 dark:text-amber-200">GPS</span>
                   )}
                   {hasAi && (
-                    <span className="rounded bg-fuchsia-200/70 px-1.5 py-0.5 font-mono text-[10px] font-medium text-fuchsia-950 dark:bg-fuchsia-500/20 dark:text-fuchsia-200">AI / C2PA</span>
+                    <span className="rounded border border-[#5235C6]/20 bg-[#5235C6]/10 px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#5235C6] dark:border-indigo-400/25 dark:bg-[#5235C6]/25 dark:text-indigo-300">AI / C2PA</span>
                   )}
                 </div>
               )}
@@ -426,7 +431,7 @@ export function InspectorPanel({
                 aria-checked={config.stripMetadata}
                 onClick={() => onUpdateConfig((prev) => ({ ...prev, stripMetadata: !prev.stripMetadata }))}
                 className={`relative mt-0.5 inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
-                  config.stripMetadata ? "bg-emerald-600" : "bg-slate-300 dark:bg-slate-700"
+                  config.stripMetadata ? "bg-sky-600" : "bg-slate-300 dark:bg-slate-700"
                 }`}
               >
                 <span className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-xs transition-transform ${config.stripMetadata ? "translate-x-5" : "translate-x-0"}`}/>
@@ -446,7 +451,7 @@ export function InspectorPanel({
                     onClick={() => onUpdateConfig((prev) => ({ ...prev, outputFormat: fmt.value }))}
                     className={`rounded-lg py-2 text-xs font-semibold transition-colors ${
                       config.outputFormat === fmt.value
-                        ? "bg-slate-900 text-white dark:bg-emerald-600 dark:text-white"
+                        ? "bg-slate-900 text-white dark:bg-sky-600 dark:text-white"
                         : "border border-slate-200 bg-white text-slate-700 hover:border-slate-400 dark:border-slate-800 dark:bg-[#111622] dark:text-slate-300"
                     }`}
                   >
@@ -463,7 +468,7 @@ export function InspectorPanel({
                     Compression Quality
                     <InfoTooltip text="Controls lossy compression level for JPG, WebP, and AVIF. Higher values preserve finer detail at a larger file size."/>
                   </span>
-                  <span className="font-mono font-semibold text-slate-900 dark:text-white">{Math.round(config.quality * 100)}%</span>
+                  <span className="font-mono font-semibold text-[#0284C7] dark:text-[#38BDF8]">{Math.round(config.quality * 100)}%</span>
                 </div>
                 <input
                   type="range"
@@ -471,7 +476,7 @@ export function InspectorPanel({
                   max={100}
                   value={Math.round(config.quality * 100)}
                   onChange={(e) => onUpdateConfig((prev) => ({ ...prev, quality: parseInt(e.target.value, 10) / 100 }))}
-                  className="w-full accent-emerald-600 cursor-pointer"
+                  className="w-full accent-[#0284C7] dark:accent-[#14A2EA] cursor-pointer"
                 />
               </div>
             )}
@@ -501,7 +506,7 @@ export function InspectorPanel({
                   >
                     {copied ? (
                       <>
-                        <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400"/>
+                        <Check className="h-3 w-3 text-[#0284C7] dark:text-[#38BDF8]"/>
                         Copied!
                       </>
                     ) : (
@@ -520,7 +525,7 @@ export function InspectorPanel({
                       onClick={() => setBase64Tab(t)}
                       className={`whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-semibold transition-colors ${
                         base64Tab === t
-                          ? "bg-slate-900 text-white dark:bg-emerald-600"
+                          ? "bg-slate-900 text-white dark:bg-sky-600"
                           : "text-slate-600 hover:bg-slate-200/70 dark:text-slate-300 dark:hover:bg-slate-700/70"
                       }`}
                     >
@@ -556,7 +561,7 @@ export function InspectorPanel({
                   >
                     {faviconCopied ? (
                       <>
-                        <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400"/>
+                        <Check className="h-3 w-3 text-[#0284C7] dark:text-[#38BDF8]"/>
                         Copied!
                       </>
                     ) : (
@@ -611,7 +616,7 @@ export function InspectorPanel({
                   onClick={() => handleSelectAspect(preset.value)}
                   className={`rounded-lg py-2 text-xs font-semibold transition-colors ${
                     config.aspectPreset === preset.value
-                      ? "bg-slate-900 text-white dark:bg-emerald-600 dark:text-white"
+                      ? "bg-slate-900 text-white dark:bg-sky-600 dark:text-white"
                       : "border border-slate-200 bg-white text-slate-700 hover:border-slate-400 dark:border-slate-800 dark:bg-[#111622] dark:text-slate-300"
                   }`}
                 >
@@ -634,7 +639,7 @@ export function InspectorPanel({
                     max={Math.max(16, transformedWidth)}
                     value={cropPxW}
                     onChange={(e) => applyCustomCropPx("width", parseInt(e.target.value, 10))}
-                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-slate-700 dark:bg-[#111622] dark:text-white"
+                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 focus:border-sky-600 focus:outline-none dark:border-slate-700 dark:bg-[#111622] dark:text-white"
                   />
                 </div>
                 <div className="flex-1">
@@ -645,7 +650,7 @@ export function InspectorPanel({
                     max={Math.max(16, transformedHeight)}
                     value={cropPxH}
                     onChange={(e) => applyCustomCropPx("height", parseInt(e.target.value, 10))}
-                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-slate-700 dark:bg-[#111622] dark:text-white"
+                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 focus:border-sky-600 focus:outline-none dark:border-slate-700 dark:bg-[#111622] dark:text-white"
                   />
                 </div>
               </div>
@@ -687,11 +692,11 @@ export function InspectorPanel({
 
               <div className="grid grid-cols-2 gap-2">
                 <button type="button" onClick={() => handleRotate(-90)} className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-2.5 text-xs font-semibold text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-50 dark:border-slate-800 dark:bg-[#111622] dark:text-slate-200 dark:hover:border-slate-600">
-                  <RotateCcw className="h-4 w-4 text-emerald-600 dark:text-emerald-400"/>
+                  <RotateCcw className="h-4 w-4 text-[#0284C7] dark:text-[#38BDF8]"/>
                   Rotate Left 90°
                 </button>
                 <button type="button" onClick={() => handleRotate(90)} className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-2.5 text-xs font-semibold text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-50 dark:border-slate-800 dark:bg-[#111622] dark:text-slate-200 dark:hover:border-slate-600">
-                  <RotateCw className="h-4 w-4 text-emerald-600 dark:text-emerald-400"/>
+                  <RotateCw className="h-4 w-4 text-[#0284C7] dark:text-[#38BDF8]"/>
                   Rotate Right 90°
                 </button>
                 <button
@@ -699,7 +704,7 @@ export function InspectorPanel({
                   onClick={() => onUpdateConfig((prev) => ({ ...prev, transform: { ...prev.transform, flipHorizontal: !prev.transform.flipHorizontal } }))}
                   className={`flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-semibold transition-colors ${
                     config.transform.flipHorizontal
-                      ? "border-emerald-600 bg-emerald-50 text-emerald-800 dark:border-emerald-500 dark:bg-emerald-500/15 dark:text-emerald-300"
+                      ? "border-sky-600 bg-sky-50 text-sky-800 dark:border-sky-500 dark:bg-sky-500/15 dark:text-sky-300"
                       : "border-slate-200 bg-white text-slate-700 hover:border-slate-400 dark:border-slate-800 dark:bg-[#111622] dark:text-slate-200"
                   }`}
                 >
@@ -711,7 +716,7 @@ export function InspectorPanel({
                   onClick={() => onUpdateConfig((prev) => ({ ...prev, transform: { ...prev.transform, flipVertical: !prev.transform.flipVertical } }))}
                   className={`flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-semibold transition-colors ${
                     config.transform.flipVertical
-                      ? "border-emerald-600 bg-emerald-50 text-emerald-800 dark:border-emerald-500 dark:bg-emerald-500/15 dark:text-emerald-300"
+                      ? "border-sky-600 bg-sky-50 text-sky-800 dark:border-sky-500 dark:bg-sky-500/15 dark:text-sky-300"
                       : "border-slate-200 bg-white text-slate-700 hover:border-slate-400 dark:border-slate-800 dark:bg-[#111622] dark:text-slate-200"
                   }`}
                 >
@@ -781,7 +786,7 @@ export function InspectorPanel({
                     customHeight: h,
                   }));
                 }}
-                className="w-full accent-emerald-600 cursor-pointer"
+                className="w-full accent-[#0284C7] dark:accent-[#14A2EA] cursor-pointer"
               />
 
               <div className="grid grid-cols-4 gap-1.5">
@@ -792,7 +797,7 @@ export function InspectorPanel({
                     onClick={() => onUpdateConfig((prev) => ({ ...prev, scalePreset: preset.value, resizeScalePercent: preset.pct }))}
                     className={`rounded-lg py-2 text-xs font-semibold transition-colors ${
                       config.scalePreset === preset.value
-                        ? "bg-slate-900 text-white dark:bg-emerald-600 dark:text-white"
+                        ? "bg-slate-900 text-white dark:bg-sky-600 dark:text-white"
                         : "border border-slate-200 bg-white text-slate-700 hover:border-slate-400 dark:border-slate-800 dark:bg-[#111622] dark:text-slate-300"
                     }`}
                   >
@@ -816,7 +821,7 @@ export function InspectorPanel({
                       }
                       className={`rounded-lg px-2.5 py-2 text-xs font-semibold transition-colors ${
                         config.scalePreset === preset.value
-                          ? "bg-slate-900 text-white dark:bg-emerald-600 dark:text-white"
+                          ? "bg-slate-900 text-white dark:bg-sky-600 dark:text-white"
                           : "border border-slate-200 bg-white text-slate-700 hover:border-slate-400 dark:border-slate-800 dark:bg-[#111622] dark:text-slate-300"
                       }`}
                     >
@@ -832,7 +837,7 @@ export function InspectorPanel({
                       resamplingMethod: e.target.value as ResamplingMethod,
                     }))
                   }
-                  className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs font-semibold text-slate-700 focus:border-emerald-600 focus:outline-none dark:border-slate-800 dark:bg-[#111622] dark:text-slate-300"
+                  className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs font-semibold text-slate-700 focus:border-sky-600 focus:outline-none dark:border-slate-800 dark:bg-[#111622] dark:text-slate-300"
                 >
                   <option value="nearest">Nearest (Fastest)</option>
                   <option value="bilinear">Bilinear (Fast)</option>
@@ -852,7 +857,7 @@ export function InspectorPanel({
                   max={MAX_OUTPUT_DIMENSION}
                   value={config.customWidth}
                   onChange={(e) => handleCustomWidth(parseInt(e.target.value, 10))}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-slate-700 dark:bg-[#111622] dark:text-white"
+                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 focus:border-sky-600 focus:outline-none dark:border-slate-700 dark:bg-[#111622] dark:text-white"
                 />
               </div>
               <button
@@ -862,7 +867,7 @@ export function InspectorPanel({
                 className="mt-5 rounded-lg border border-slate-300 bg-white p-1.5 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-[#111622] dark:text-slate-300"
               >
                 {config.lockAspect ? (
-                  <Lock className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"/>
+                  <Lock className="h-3.5 w-3.5 text-[#0284C7] dark:text-[#38BDF8]"/>
                 ) : (
                   <Unlock className="h-3.5 w-3.5"/>
                 )}
@@ -875,7 +880,7 @@ export function InspectorPanel({
                   max={MAX_OUTPUT_DIMENSION}
                   value={config.customHeight}
                   onChange={(e) => handleCustomHeight(parseInt(e.target.value, 10))}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-slate-700 dark:bg-[#111622] dark:text-white"
+                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 focus:border-sky-600 focus:outline-none dark:border-slate-700 dark:bg-[#111622] dark:text-white"
                 />
               </div>
             </div>
@@ -915,7 +920,7 @@ export function InspectorPanel({
                       maxFileSizeKb: pct >= 100 ? null : Math.max(10, Math.round((baseKb * pct) / 100)),
                     }));
                   }}
-                  className="w-full accent-emerald-600 cursor-pointer"
+                  className="w-full accent-[#0284C7] dark:accent-[#14A2EA] cursor-pointer"
                 />
                 <input
                   type="number"
@@ -935,7 +940,7 @@ export function InspectorPanel({
                       maxFileSizeKb: Number.isFinite(v) ? Math.min(25000, Math.max(10, v)) : null,
                     }));
                   }}
-                  className="w-24 shrink-0 rounded-lg border border-slate-300 bg-white px-2 py-1.5 font-mono text-xs text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-slate-700 dark:bg-[#111622] dark:text-white"
+                  className="w-24 shrink-0 rounded-lg border border-slate-300 bg-white px-2 py-1.5 font-mono text-xs text-slate-900 focus:border-sky-600 focus:outline-none dark:border-slate-700 dark:bg-[#111622] dark:text-white"
                 />
               </div>
               <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
@@ -945,7 +950,7 @@ export function InspectorPanel({
 
             <div className="space-y-2">
               <div className="flex items-center gap-1.5">
-                <Gauge className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"/>
+                <Gauge className="h-3.5 w-3.5 text-[#0284C7] dark:text-[#38BDF8]"/>
                 <span className="flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   Print Resolution (PPI)
                   <InfoTooltip text="Writes physical print density (JFIF APP0 for JPG, pHYs for PNG) so printers know exact inch/mm dimensions without changing pixel count."/>
@@ -959,7 +964,7 @@ export function InspectorPanel({
                     onClick={() => onUpdateConfig((prev) => ({ ...prev, ppi: preset.value }))}
                     className={`rounded-lg py-2 text-xs font-semibold transition-colors ${
                       config.ppi === preset.value
-                        ? "bg-slate-900 text-white dark:bg-emerald-600 dark:text-white"
+                        ? "bg-slate-900 text-white dark:bg-sky-600 dark:text-white"
                         : "border border-slate-200 bg-white text-slate-700 hover:border-slate-400 dark:border-slate-800 dark:bg-[#111622] dark:text-slate-300"
                     }`}
                   >
@@ -974,7 +979,7 @@ export function InspectorPanel({
                   max={1200}
                   value={config.ppi}
                   onChange={(e) => onUpdateConfig((prev) => ({ ...prev, ppi: Math.min(1200, Math.max(72, parseInt(e.target.value, 10) || 72)) }))}
-                  className="w-28 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-slate-700 dark:bg-[#111622] dark:text-white"
+                  className="w-28 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 focus:border-sky-600 focus:outline-none dark:border-slate-700 dark:bg-[#111622] dark:text-white"
                 />
                 <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">PPI (72–1200)</span>
                 <button
@@ -982,14 +987,14 @@ export function InspectorPanel({
                   onClick={() => onUpdateConfig((prev) => ({ ...prev, ppi: 72 }))}
                   className={`ml-auto rounded-md border px-2 py-1 text-[11px] font-semibold transition-colors ${
                     config.ppi !== 72
-                      ? "border-emerald-300 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-300"
+                      ? "border-[#14A2EA]/30 bg-[#14A2EA]/[0.06] text-[#0369A1] hover:bg-[#14A2EA]/[0.12] dark:border-[#38BDF8]/30 dark:bg-[#14A2EA]/[0.10] dark:text-[#38BDF8]"
                       : "border-slate-200 bg-white text-slate-400 hover:bg-slate-100 dark:border-slate-700 dark:bg-[#111622] dark:text-slate-500"
                   }`}
                 >
                   Default (72)
                 </button>
               </div>
-              <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 px-2.5 py-1.5 font-mono text-[11px] font-medium text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
+              <div className="rounded-lg border border-sky-200 bg-sky-50/70 px-2.5 py-1.5 font-mono text-[11px] font-medium text-sky-800 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-300">
                 Print size: {printWidthIn.toFixed(2)} × {printHeightIn.toFixed(2)} in ({printWidthMm} × {printHeightMm} mm)
               </div>
             </div>
@@ -1008,7 +1013,7 @@ export function InspectorPanel({
                     onClick={() => setDraftFactor(factor)}
                     className={`rounded-lg py-2 text-xs font-semibold transition-colors ${
                       draftFactor === factor
-                        ? "bg-slate-900 text-white dark:bg-emerald-600 dark:text-white"
+                        ? "bg-slate-900 text-white dark:bg-sky-600 dark:text-white"
                         : "border border-slate-200 bg-white text-slate-700 hover:border-slate-400 dark:border-slate-800 dark:bg-[#111622] dark:text-slate-300"
                     }`}
                   >
@@ -1031,7 +1036,7 @@ export function InspectorPanel({
                     onClick={() => setDraftPower(preset.value)}
                     className={`rounded-lg border px-1.5 py-2 text-center transition-colors ${
                       draftPower === preset.value
-                        ? "border-emerald-600 bg-emerald-50 dark:border-emerald-500 dark:bg-emerald-500/15"
+                        ? "border-sky-600 bg-sky-50 dark:border-sky-500 dark:bg-sky-500/15"
                         : "border-slate-200 bg-white hover:border-slate-400 dark:border-slate-800 dark:bg-[#111622]"
                     }`}
                   >
@@ -1047,7 +1052,7 @@ export function InspectorPanel({
                   max={100}
                   value={draftPower}
                   onChange={(e) => setDraftPower(parseInt(e.target.value, 10))}
-                  className="w-full accent-emerald-600 cursor-pointer"
+                  className="w-full accent-[#0284C7] dark:accent-[#14A2EA] cursor-pointer"
                 />
                 <span className="w-10 shrink-0 text-right font-mono text-xs font-semibold text-slate-900 dark:text-white">{draftPower}%</span>
               </div>
@@ -1066,7 +1071,7 @@ export function InspectorPanel({
                 role="switch"
                 aria-checked={draftFace}
                 onClick={() => setDraftFace((v) => !v)}
-                className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${draftFace ? "bg-fuchsia-600" : "bg-slate-300 dark:bg-slate-700"}`}
+                className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${draftFace ? "bg-[#5235C6] dark:bg-[#6D4EE6]" : "bg-slate-300 dark:bg-slate-700"}`}
               >
                 <span className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-xs transition-transform ${draftFace ? "translate-x-4" : "translate-x-0"}`}/>
               </button>
@@ -1075,11 +1080,24 @@ export function InspectorPanel({
             <div className="flex flex-col gap-2">
               <button
                 type="button"
-                onClick={commitUpscale}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+                onClick={isUpscaling ? onCancelUpscale : commitUpscale}
+                className={`inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors ${
+                  isUpscaling
+                    ? "bg-rose-600 hover:bg-rose-700"
+                    : "bg-[#5235C6] hover:bg-[#4328A8] dark:bg-[#5E3FD6] dark:hover:bg-[#5235C6]"
+                }`}
               >
-                <Sparkles className="h-4 w-4"/>
-                {upscaleDirty ? "Apply Updated Upscale" : "Upscale Image"}
+                {isUpscaling ? (
+                  <>
+                    <X className="h-4 w-4"/>
+                    Cancel
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="h-4 w-4"/>
+                    Apply AI Upscale
+                  </>
+                )}
               </button>
 
               {config.upscaleFactor > 1 && (

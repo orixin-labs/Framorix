@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { ThemeToggle } from "./theme-toggle";
+import { useOverlayBackGuard } from "@/hooks/use-overlay-back-guard";
 
 const NAV_LINKS = [
   { href: "/#tool", label: "Tool" },
@@ -11,7 +13,8 @@ const NAV_LINKS = [
   { href: "/#faq", label: "FAQ" },
 ];
 
-const GITHUB_URL = "https://github.com/orixin-labs/Framorix";
+const GITHUB_URL = "https://github.com/orixinlabs/framorix";
+const ORIXIN_URL = "https://orixinlabs.com";
 
 function GitHubIcon() {
   return (
@@ -27,6 +30,13 @@ function GitHubIcon() {
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useOverlayBackGuard(open, () => setOpen(false));
 
   useEffect(() => {
     if (!open) return;
@@ -55,7 +65,7 @@ export function Navbar() {
     <header className="sticky top-0 z-40 w-full border-b border-slate-200/80 bg-[#F8FAFC]/85 backdrop-blur-md dark:border-slate-800/80 dark:bg-[#0B0F19]/85">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Link className="group flex items-center gap-2.5 focus:outline-none" href="/">
-          <img src="/framorix-logo.svg" alt="Framorix" className="h-7 w-7 shrink-0"/>
+          <img src="/framorix-logo.svg" alt="" aria-hidden="true" className="h-7 w-7 shrink-0"/>
           <div className="flex items-baseline gap-2">
             <span className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
               Framorix
@@ -111,60 +121,88 @@ export function Navbar() {
         </div>
       </div>
 
-      {open && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <div
-            className="absolute inset-0 bg-slate-950/50 backdrop-blur-sm"
-            onClick={() => setOpen(false)}
-            aria-hidden="true"
-          />
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Menu"
-            className="absolute top-0 right-0 bottom-0 flex w-[60%] min-w-[230px] max-w-[300px] flex-col justify-between border-l border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-[#0F1420]"
-          >
-            <div>
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-bold text-slate-900 dark:text-white">
-                  Menu
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setOpen(false)}
-                  aria-label="Close menu"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-[#111622] dark:text-slate-300"
-                >
-                  <X className="h-4 w-4"/>
-                </button>
-              </div>
-              <nav className="mt-5 flex flex-col gap-1">
-                {NAV_LINKS.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    onClick={() => setOpen(false)}
-                    className="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
-                  >
-                    {link.label}
-                  </Link>
-                ))}
-              </nav>
-            </div>
-
-            <a
-              href={GITHUB_URL}
-              target="_blank"
-              rel="noopener noreferrer"
+      {open &&
+        mounted &&
+        createPortal(
+          <div className="lg:hidden">
+            <div
+              className="fixed inset-0 z-[9998] bg-slate-950/55 backdrop-blur-sm"
               onClick={() => setOpen(false)}
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-[#111622] dark:text-slate-200"
+              aria-hidden="true"
+            />
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Menu"
+              className="fixed top-0 right-0 bottom-0 z-[9999] flex w-[60%] min-w-[240px] max-w-[310px] flex-col justify-between border-l border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-[#0B0F19]"
             >
-              <GitHubIcon/>
-              <span>Open Source</span>
-            </a>
-          </div>
-        </div>
-      )}
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-bold text-slate-900 dark:text-white">
+                    Menu
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setOpen(false)}
+                    aria-label="Close menu"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-[#111622] dark:text-slate-300"
+                  >
+                    <X className="h-4 w-4"/>
+                  </button>
+                </div>
+                <nav className="mt-5 flex flex-col gap-1">
+                  {NAV_LINKS.map((link) => (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      onClick={() => setOpen(false)}
+                      className="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                    >
+                      {link.label}
+                    </Link>
+                  ))}
+                </nav>
+                <div className="mt-4 border-t border-slate-200 pt-4 dark:border-slate-800">
+                  <div className="flex flex-col gap-1">
+                    <Link
+                      href="/privacy"
+                      onClick={() => setOpen(false)}
+                      className="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                    >
+                      Privacy Policy
+                    </Link>
+                    <Link
+                      href="/terms"
+                      onClick={() => setOpen(false)}
+                      className="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                    >
+                      Terms of Use
+                    </Link>
+                    <a
+                      href={GITHUB_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setOpen(false)}
+                      className="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                    >
+                      GitHub Repository
+                    </a>
+                    <a
+                      href={ORIXIN_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setOpen(false)}
+                      className="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                    >
+                      Orixin Labs
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
     </header>
   );
 }

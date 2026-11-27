@@ -10,9 +10,9 @@ const GFPGAN_URL = `${MODEL_BASE}gfpgan_1.4.onnx`;
 
 const CACHE_NAME = "framorix-ai-models-v1";
 
-const TILE_SIZE = 128;
-const TILE_OVERLAP = 12;
-const TILE_STEP = TILE_SIZE - TILE_OVERLAP * 2; // 104
+const TILE_SIZE = 256;
+const TILE_OVERLAP = 16;
+const TILE_STEP = TILE_SIZE - TILE_OVERLAP * 2; // 224
 const ESRGAN_SCALE = 4;
 
 const FACE_INPUT_SIZE = 512;
@@ -36,9 +36,18 @@ function nextFrame(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 0));
 }
 
+function isTouchDevice(): boolean {
+  return typeof navigator !== "undefined" && navigator.maxTouchPoints > 0;
+}
+
+function abortError(): Error {
+  return new DOMException("Neural upscale cancelled", "AbortError");
+}
+
 export async function fetchModelWithCache(
   url: string,
-  onDownloadProgress: (pct: number) => void
+  onDownloadProgress: (pct: number) => void,
+  signal?: AbortSignal
 ): Promise<ArrayBuffer> {
   let cache: Cache | null = null;
   try {
@@ -54,7 +63,7 @@ export async function fetchModelWithCache(
     cache = null;
   }
 
-  const response = await fetch(url);
+  const response = await fetch(url, { signal });
   if (!response.ok || !response.body) {
     throw new Error(
       `Failed to download neural model (${response.status}) from ${url}`
@@ -99,10 +108,11 @@ export async function fetchModelWithCache(
 
 async function loadSession(
   url: string,
-  onDownloadProgress: (pct: number) => void
+  onDownloadProgress: (pct: number) => void,
+  signal?: AbortSignal
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
 ): Promise<any> {
-  const buffer = await fetchModelWithCache(url, onDownloadProgress);
+  const buffer = await fetchModelWithCache(url, onDownloadProgress, signal);
   const options: ort.InferenceSession.SessionOptions = {
     executionProviders: hasWebGPU() ? ["webgpu", "wasm"] : ["wasm"],
   };
@@ -110,12 +120,13 @@ async function loadSession(
 }
 
 async function getEsrganSession(
-  onDownloadProgress: (pct: number) => void
+  onDownloadProgress: (pct: number) => void,
+  signal?: AbortSignal
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
 ): Promise<any> {
   if (esrganSession) return esrganSession;
   if (!esrganLoading) {
-    esrganLoading = loadSession(ESRGAN_URL, onDownloadProgress).then(
+    esrganLoading = loadSession(ESRGAN_URL, onDownloadProgress, signal).then(
       (session) => {
         esrganSession = session;
         return session;
@@ -126,12 +137,13 @@ async function getEsrganSession(
 }
 
 async function getGfpganSession(
-  onDownloadProgress: (pct: number) => void
+  onDownloadProgress: (pct: number) => void,
+  signal?: AbortSignal
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
 ): Promise<any> {
   if (gfpganSession) return gfpganSession;
   if (!gfpganLoading) {
-    gfpganLoading = loadSession(GFPGAN_URL, onDownloadProgress).then(
+    gfpganLoading = loadSession(GFPGAN_URL, onDownloadProgress, signal).then(
       (session) => {
         gfpganSession = session;
         return session;
@@ -170,15 +182,30 @@ function buildTileTensor(
  */
 export async function runRealEsrgan4x(
   sourceCanvas: HTMLCanvasElement,
-  onProgress?: (percent: number) => void
+  onProgress?: (percent: number) => void,
+  signal?: AbortSignal
 ): Promise<HTMLCanvasElement> {
-  const session = await getEsrganSession((pct) =>
-    onProgress?.(Math.round(pct * 0.15))
+  const session = await getEsrganSession(
+    (pct) => onProgress?.(Math.round(pct * 0.15)),
+    signal
   );
 
-  const srcW = sourceCanvas.width;
-  const srcH = sourceCanvas.height;
-  const srcCtx = sourceCanvas.getContext("2d");
+  // Cap the neural input longest side to keep the tile count low (big mobile win).
+  const cap = isTouchDevice() ? 768 : 1024;
+  const maxSide = Math.max(sourceCanvas.width, sourceCanvas.height);
+  let inputCanvas = sourceCanvas;
+  if (maxSide > cap) {
+    const s = cap / maxSide;
+    inputCanvas = bicubicResize(
+      sourceCanvas,
+      Math.max(1, Math.round(sourceCanvas.width * s)),
+      Math.max(1, Math.round(sourceCanvas.height * s))
+    );
+  }
+
+  const srcW = inputCanvas.width;
+  const srcH = inputCanvas.height;
+  const srcCtx = inputCanvas.getContext("2d");
   if (!srcCtx) throw new Error("Unable to read source canvas for ESRGAN.");
   const srcData = srcCtx.getImageData(0, 0, srcW, srcH).data;
 
@@ -205,38 +232,44 @@ export async function runRealEsrgan4x(
 
   for (let ty = 0; ty < tilesY; ty++) {
     for (let tx = 0; tx < tilesX; tx++) {
+      if (signal?.aborted) throw abortError();
+
       const originX = tx * TILE_STEP;
       const originY = ty * TILE_STEP;
 
-      const inputTensor = new ort.Tensor("float32", buildTileTensor(
-        srcData,
-        srcW,
-        srcH,
-        originX,
-        originY
-      ), [1, 3, TILE_SIZE, TILE_SIZE]);
-
-      const results = await session.run({ [inputName]: inputTensor });
-      const output = results[outputName] as ort.Tensor;
-      const outData = output.data as Float32Array;
-
-      const outPlane = TILE_SIZE * ESRGAN_SCALE * TILE_SIZE * ESRGAN_SCALE;
-      const tileImage = tileCtx.createImageData(
-        TILE_SIZE * ESRGAN_SCALE,
-        TILE_SIZE * ESRGAN_SCALE
+      const inputTensor = new ort.Tensor(
+        "float32",
+        buildTileTensor(srcData, srcW, srcH, originX, originY),
+        [1, 3, TILE_SIZE, TILE_SIZE]
       );
-      const dest = tileImage.data;
-      for (let i = 0; i < outPlane; i++) {
-        const r = Math.max(0, Math.min(1, outData[i])) * 255;
-        const g = Math.max(0, Math.min(1, outData[outPlane + i])) * 255;
-        const b = Math.max(0, Math.min(1, outData[2 * outPlane + i])) * 255;
-        const di = i * 4;
-        dest[di] = r;
-        dest[di + 1] = g;
-        dest[di + 2] = b;
-        dest[di + 3] = 255;
+
+      let output: ort.Tensor | undefined;
+      try {
+        const results = await session.run({ [inputName]: inputTensor });
+        output = results[outputName] as ort.Tensor;
+        const outData = output.data as Float32Array;
+
+        const outPlane = TILE_SIZE * ESRGAN_SCALE * TILE_SIZE * ESRGAN_SCALE;
+        const tileImage = tileCtx.createImageData(
+          TILE_SIZE * ESRGAN_SCALE,
+          TILE_SIZE * ESRGAN_SCALE
+        );
+        const dest = tileImage.data;
+        for (let i = 0; i < outPlane; i++) {
+          const r = Math.max(0, Math.min(1, outData[i])) * 255;
+          const g = Math.max(0, Math.min(1, outData[outPlane + i])) * 255;
+          const b = Math.max(0, Math.min(1, outData[2 * outPlane + i])) * 255;
+          const di = i * 4;
+          dest[di] = r;
+          dest[di + 1] = g;
+          dest[di + 2] = b;
+                    dest[di + 3] = 255;
+        }
+        tileCtx.putImageData(tileImage, 0, 0);
+      } finally {
+        inputTensor.dispose?.();
+        output?.dispose?.();
       }
-      tileCtx.putImageData(tileImage, 0, 0);
 
       outCtx.drawImage(
         tileCanvas,
@@ -310,10 +343,12 @@ async function detectFaces(canvas: HTMLCanvasElement): Promise<FaceBox[]> {
  */
 export async function runGfpganFaceEnhance(
   sourceCanvas: HTMLCanvasElement,
-  onProgress?: (percent: number) => void
+  onProgress?: (percent: number) => void,
+  signal?: AbortSignal
 ): Promise<HTMLCanvasElement> {
-  const session = await getGfpganSession((pct) =>
-    onProgress?.(Math.round(pct * 0.2))
+  const session = await getGfpganSession(
+    (pct) => onProgress?.(Math.round(pct * 0.2)),
+    signal
   );
 
   const canvas = document.createElement("canvas");
@@ -355,6 +390,7 @@ export async function runGfpganFaceEnhance(
 
   for (let i = 0; i < faces.length; i++) {
     const face = faces[i];
+    if (signal?.aborted) throw abortError();
     const cx = face.x + face.width / 2;
     const cy = face.y + face.height / 2;
     const square = Math.max(face.width, face.height) * 1.35;
@@ -391,26 +427,32 @@ export async function runGfpganFaceEnhance(
       FACE_INPUT_SIZE,
       FACE_INPUT_SIZE,
     ]);
-    const results = await session.run({ [inputName]: inputTensor });
-    const output = results[outputName] as ort.Tensor;
-    const outData = output.data as Float32Array;
+    let output: ort.Tensor | undefined;
+    try {
+      const results = await session.run({ [inputName]: inputTensor });
+      output = results[outputName] as ort.Tensor;
+      const outData = output.data as Float32Array;
 
-    const outImage = faceCtx.createImageData(FACE_INPUT_SIZE, FACE_INPUT_SIZE);
-    const od = outImage.data;
-    for (let p = 0; p < plane; p++) {
-      const si = p * 4;
-      od[si] = Math.max(0, Math.min(255, (outData[p] * 0.5 + 0.5) * 255));
-      od[si + 1] = Math.max(
-        0,
-        Math.min(255, (outData[plane + p] * 0.5 + 0.5) * 255)
-      );
-      od[si + 2] = Math.max(
-        0,
-        Math.min(255, (outData[2 * plane + p] * 0.5 + 0.5) * 255)
-      );
-      od[si + 3] = 255;
+      const outImage = faceCtx.createImageData(FACE_INPUT_SIZE, FACE_INPUT_SIZE);
+      const od = outImage.data;
+      for (let p = 0; p < plane; p++) {
+        const si = p * 4;
+        od[si] = Math.max(0, Math.min(255, (outData[p] * 0.5 + 0.5) * 255));
+        od[si + 1] = Math.max(
+          0,
+          Math.min(255, (outData[plane + p] * 0.5 + 0.5) * 255)
+        );
+        od[si + 2] = Math.max(
+          0,
+          Math.min(255, (outData[2 * plane + p] * 0.5 + 0.5) * 255)
+        );
+        od[si + 3] = 255;
+      }
+      faceCtx.putImageData(outImage, 0, 0);
+    } finally {
+      inputTensor.dispose?.();
+      output?.dispose?.();
     }
-    faceCtx.putImageData(outImage, 0, 0);
 
     if (maskCtx) {
       faceCtx.globalCompositeOperation = "destination-in";
@@ -539,19 +581,25 @@ export async function runNeuralUpscalePipeline(
   targetHeight: number,
   powerLevel: number,
   faceEnhance: boolean,
-  onProgress?: (percent: number) => void
+  onProgress?: (percent: number) => void,
+  signal?: AbortSignal
 ): Promise<HTMLCanvasElement> {
+  if (signal?.aborted) throw abortError();
   const power = Math.min(1, Math.max(0.2, powerLevel));
 
   const baseCanvas = bicubicResize(sourceCanvas, targetWidth, targetHeight);
 
-  let neural = await runRealEsrgan4x(sourceCanvas, (p) =>
-    onProgress?.(Math.round(p * 0.7))
+  let neural = await runRealEsrgan4x(
+    sourceCanvas,
+    (p) => onProgress?.(Math.round(p * 0.7)),
+    signal
   );
 
   if (faceEnhance) {
-    const enhanced = await runGfpganFaceEnhance(neural, (p) =>
-      onProgress?.(Math.round(70 + p * 0.2))
+    const enhanced = await runGfpganFaceEnhance(
+      neural,
+      (p) => onProgress?.(Math.round(70 + p * 0.2)),
+      signal
     );
     const faceBlend = Math.min(0.72, power * 0.85);
     neural = blendOver(neural, enhanced, faceBlend);

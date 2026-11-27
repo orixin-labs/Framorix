@@ -237,7 +237,7 @@ export async function buildFaviconZipPackage(
         type: "image/png",
       },
     ],
-    theme_color: "#059669",
+    theme_color: "#0284C7",
     background_color: "#ffffff",
     display: "standalone",
   };

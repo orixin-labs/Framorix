@@ -27,22 +27,26 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
     default:
-      "Framorix: Remove AI Labels & EXIF Metadata, AI Upscale, Crop, Resize & Favicon Generator Free",
+      "Framorix — Remove AI Labels & EXIF, AI Upscale, Crop, Resize & Favicons",
     template: "%s | Framorix by Orixin Labs",
   },
   description:
-    "Remove AI content labels and EXIF metadata from photos, upscale images with AI and Portrait Face Enhance, crop and resize to any dimension or KB size, export Base64 code, or generate a complete favicon and web manifest ZIP package. 100% free forever with no sign-up or watermarks.",
+    "Free, private image utility by Orixin Labs. Remove AI labels (C2PA) and EXIF/GPS metadata, AI upscale 4x, crop, resize to exact KB, convert to Base64, and generate favicon packages locally in your browser with no server uploads.",
   keywords: [
-    "remove AI label from photo",
-    "remove AI content tag",
-    "strip EXIF metadata online free",
-    "AI image upscaler free",
-    "portrait face enhance online",
-    "crop and resize image free",
-    "compress image to KB",
+    "remove AI labels from image",
+    "remove C2PA metadata",
+    "strip EXIF metadata online",
+    "remove GPS from photo",
+    "EXIF viewer and cleaner",
+    "free AI image upscaler",
+    "upscale image 4x online",
+    "crop and resize image online",
+    "resize image to KB size",
+    "change image PPI DPI",
     "image to Base64 converter",
-    "favicon generator ZIP",
-    "convert image to favicon.ico and site.webmanifest",
+    "favicon generator",
+    "web manifest generator",
+    "offline image editor PWA",
     "Framorix",
     "Orixin Labs",
   ],
@@ -104,7 +108,7 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="flex min-h-screen flex-col bg-[#F8FAFC] text-slate-900 antialiased selection:bg-emerald-200 selection:text-emerald-950 dark:bg-[#0B0F19] dark:text-slate-100 dark:selection:bg-emerald-500/30 dark:selection:text-emerald-200">
+      <body className="flex min-h-screen flex-col bg-[#F8FAFC] text-slate-900 antialiased selection:bg-sky-200 selection:text-sky-950 dark:bg-[#0B0F19] dark:text-slate-100 dark:selection:bg-sky-500/30 dark:selection:text-sky-200">
         <Navbar/>
         <main className="flex-1">{children}</main>
         <Footer/>

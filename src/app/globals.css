@@ -9,7 +9,7 @@
   --admin-text: #0f172a;
   --admin-muted: #64748b;
   --admin-border: rgba(15, 23, 42, 0.14);
-  --admin-accent: #059669;
+  --admin-accent: #0284c7;
   --font-mono: Consolas, "Liberation Mono", Menlo, Courier, monospace;
 }
 
@@ -51,4 +51,85 @@ pre,
 .framorix-drop-wrapper
   div.flex.flex-wrap.items-baseline.justify-between > span {
   display: none;
+}
+/* Dark mode overrides for motion-brew FileDrop so it matches the studio theme */
+.dark .framorix-drop-wrapper > div {
+  background-color: #111622 !important;
+  border-color: #1e293b !important;
+  color: #f1f5f9 !important;
+}
+
+.dark .framorix-drop-wrapper [role="button"] {
+  background-color: rgba(11, 15, 25, 0.8) !important;
+  border-color: rgba(51, 65, 85, 0.8) !important;
+}
+
+.dark .framorix-drop-wrapper [role="button"]:hover {
+  border-color: rgba(20, 162, 234, 0.6) !important;
+}
+
+.dark .framorix-drop-wrapper [role="button"] > div {
+  background-color: rgba(30, 41, 59, 0.9) !important;
+  color: #cbd5e1 !important;
+}
+
+.dark .framorix-drop-wrapper p,
+.dark .framorix-drop-wrapper span {
+  color: #f8fafc !important;
+}
+
+.dark .framorix-drop-wrapper [role="button"] p,
+.dark .framorix-drop-wrapper [role="button"] span {
+  color: #cbd5e1 !important;
+}
+
+.dark .framorix-drop-wrapper [role="button"] p:first-child,
+.dark .framorix-drop-wrapper [role="button"] span:first-child {
+  color: #ffffff !important;
+}
+
+/* Brand Cyan range sliders */
+input[type="range"] {
+  accent-color: #0284c7;
+}
+
+.dark input[type="range"] {
+  accent-color: #14a2ea;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  background: #e2e8f0;
+  border-radius: 9999px;
+}
+
+.dark input[type="range"]::-webkit-slider-runnable-track {
+  background: #1e293b;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  background: #0284c7;
+  border-radius: 9999px;
+}
+
+.dark input[type="range"]::-webkit-slider-thumb {
+  background: #38bdf8;
+}
+
+input[type="range"]::-moz-range-track {
+  background: #e2e8f0;
+  border-radius: 9999px;
+}
+
+.dark input[type="range"]::-moz-range-track {
+  background: #1e293b;
+}
+
+input[type="range"]::-moz-range-thumb {
+  background: #0284c7;
+  border: none;
+  border-radius: 9999px;
+}
+
+.dark input[type="range"]::-moz-range-thumb {
+  background: #38bdf8;
 }

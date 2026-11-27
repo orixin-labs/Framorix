@@ -140,7 +140,7 @@ export function ActivePills({
       {pills.map((pill) => (
         <span
           key={pill.id}
-          className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50/90 px-2.5 py-1 text-xs font-medium text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
+          className="inline-flex items-center gap-1.5 rounded-full border border-[#14A2EA]/25 bg-[#14A2EA]/[0.08] px-2.5 py-1 text-xs font-medium text-[#0369A1] dark:border-[#38BDF8]/25 dark:bg-[#14A2EA]/[0.14] dark:text-[#38BDF8]"
         >
           <span>{pill.label}</span>
           <button
@@ -148,7 +148,7 @@ export function ActivePills({
             onClick={pill.onRemove}
             aria-label={`Remove ${pill.label}`}
             title={`Reset ${pill.label}`}
-            className="inline-flex h-4 w-4 items-center justify-center rounded-full text-emerald-700 transition-colors hover:bg-emerald-200/80 hover:text-emerald-950 dark:text-emerald-400 dark:hover:bg-emerald-500/25 dark:hover:text-white"
+            className="inline-flex h-4 w-4 items-center justify-center rounded-full text-sky-700 transition-colors hover:bg-sky-200/80 hover:text-sky-950 dark:text-sky-400 dark:hover:bg-sky-500/25 dark:hover:text-white"
           >
             <X className="h-3 w-3"/>
           </button>

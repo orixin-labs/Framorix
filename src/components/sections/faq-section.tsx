@@ -62,7 +62,7 @@ export function FaqSection() {
     <section
       id="faq"
       aria-labelledby="faq-heading"
-      className="mx-auto max-w-4xl px-4 py-16 sm:px-6"
+      className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14"
     >
       <div className="text-center">
         <h2

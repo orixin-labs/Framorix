@@ -302,7 +302,7 @@ export function CropCanvas({
             boxShadow: "0 0 0 9999px rgba(11, 15, 25, 0.58)",
             touchAction: "none",
           }}
-          className="absolute cursor-move border-2 border-white touch-none"
+          className="absolute cursor-move border-2 border-[#14A2EA] touch-none"
         >
           <div className="pointer-events-none absolute inset-0 grid grid-cols-3 grid-rows-3">
             <div className="border-r border-b border-white/30" />
@@ -322,7 +322,7 @@ export function CropCanvas({
             style={{ touchAction: "none" }}
             className="absolute -top-3 -left-3 flex h-6 w-6 touch-none items-center justify-center cursor-nwse-resize"
           >
-            <span className="h-3.5 w-3.5 rounded-full border-2 border-slate-900 bg-white shadow-sm"/>
+            <span className="h-3.5 w-3.5 rounded-full border-2 border-[#14A2EA] bg-[#14A2EA] shadow-sm"/>
           </div>
           <div
             onPointerDown={(e) => startDrag(e, "ne")}
@@ -330,7 +330,7 @@ export function CropCanvas({
             style={{ touchAction: "none" }}
             className="absolute -top-3 -right-3 flex h-6 w-6 touch-none items-center justify-center cursor-nesw-resize"
           >
-            <span className="h-3.5 w-3.5 rounded-full border-2 border-slate-900 bg-white shadow-sm"/>
+            <span className="h-3.5 w-3.5 rounded-full border-2 border-[#14A2EA] bg-[#14A2EA] shadow-sm"/>
           </div>
           <div
             onPointerDown={(e) => startDrag(e, "sw")}
@@ -338,7 +338,7 @@ export function CropCanvas({
             style={{ touchAction: "none" }}
             className="absolute -bottom-3 -left-3 flex h-6 w-6 touch-none items-center justify-center cursor-nesw-resize"
           >
-            <span className="h-3.5 w-3.5 rounded-full border-2 border-slate-900 bg-white shadow-sm"/>
+            <span className="h-3.5 w-3.5 rounded-full border-2 border-[#14A2EA] bg-[#14A2EA] shadow-sm"/>
           </div>
           <div
             onPointerDown={(e) => startDrag(e, "se")}
@@ -346,7 +346,7 @@ export function CropCanvas({
             style={{ touchAction: "none" }}
             className="absolute -bottom-3 -right-3 flex h-6 w-6 touch-none items-center justify-center cursor-nwse-resize"
           >
-            <span className="h-3.5 w-3.5 rounded-full border-2 border-slate-900 bg-white shadow-sm"/>
+            <span className="h-3.5 w-3.5 rounded-full border-2 border-[#14A2EA] bg-[#14A2EA] shadow-sm"/>
           </div>
 
           <div

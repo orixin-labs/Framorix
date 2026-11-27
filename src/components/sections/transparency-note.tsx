@@ -4,7 +4,7 @@ export function TransparencyNote() {
   return (
     <section
       aria-labelledby="transparency-heading"
-      className="mx-auto max-w-4xl px-4 py-4 sm:px-6"
+      className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14"
     >
       <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 dark:border-slate-800 dark:bg-[#111622]">
         <div className="flex items-start gap-3.5">

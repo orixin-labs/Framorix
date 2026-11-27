@@ -12,12 +12,9 @@ export const metadata: Metadata = {
 
 export default function TermsOfUsePage() {
   return (
-    <article className="mx-auto max-w-3xl px-4 py-14 sm:px-6 sm:py-20">
+    <article className="mx-auto max-w-3xl px-4 pt-6 pb-12 sm:px-6 sm:pt-8 sm:pb-16">
       <header className="border-b border-slate-200 pb-8 dark:border-slate-800">
-        <Link className="text-xs font-semibold uppercase tracking-wider text-emerald-700 hover:underline dark:text-emerald-400" href="/">
-          ← Back to Framorix
-        </Link>
-        <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
+        <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
           Terms of Use
         </h1>
         <p className="mt-2 font-mono text-xs text-slate-500 dark:text-slate-400">
@@ -33,7 +30,7 @@ export default function TermsOfUsePage() {
           <p>
             Welcome to Framorix (
             <span className="font-mono text-xs">framorix.orixinlabs.com</span>),
-            a free, open-source web utility operated by Orixin Labs. By
+            a free, open-source utility operated by Orixin Labs. By
             accessing or using this website, you agree to these Terms of Use.
           </p>
         </section>
@@ -45,10 +42,12 @@ export default function TermsOfUsePage() {
           <p>
             Framorix is provided free of charge for personal and commercial
             image cleanup, metadata removal, cropping, rotation, and upscaling.
-            Orixin Labs claims no ownership over the files you process, and you
-            retain full copyright and intellectual property rights to your
-            images. The underlying software source code is licensed under the
-            MIT License.
+            It also exports Base64 code (Data URI, HTML, and CSS) and generates
+            complete Favicon and Web App Manifest ZIP packages, and it can be
+            installed as an offline PWA. Orixin Labs claims no ownership over the
+            files you process, and you retain full copyright and intellectual
+            property rights to your images. The underlying software source code
+            is licensed under the MIT License.
           </p>
         </section>
 
@@ -73,12 +72,14 @@ export default function TermsOfUsePage() {
             Framorix removes header-based file metadata (including EXIF, GPS,
             XMP, and C2PA Content Credentials) and performs client-side pixel
             transformations. It can also write print density headers (JFIF APP0
-            for JPG and pHYs for PNG) and cache ONNX neural weights in browser
-            CacheStorage. Because all processing relies on your device hardware
-            and browser memory, output dimensions are capped at 8192 pixels to
-            prevent browser instability. Framorix does not remove imperceptible
-            pixel-embedded steganographic watermarks such as Google SynthID.
-            The service is available at https://framorix.orixinlabs.com.
+            for JPG and pHYs for PNG), export Base64 code, generate Favicon and
+            Web App Manifest ZIP packages, cache ONNX neural weights in browser
+            CacheStorage, and cache the offline app shell through a Service
+            Worker for offline PWA use. Because all processing relies on your
+            device hardware and browser memory, output dimensions are capped at
+            8192 pixels to prevent browser instability. Framorix does not remove
+            imperceptible pixel-embedded steganographic watermarks such as Google
+            SynthID. The service is available at https://framorix.orixinlabs.com.
           </p>
         </section>
 

@@ -6,6 +6,7 @@ import type {
   MetadataCategory,
   MetadataFieldEntry,
 } from "@/types/studio";
+import { useOverlayBackGuard } from "@/hooks/use-overlay-back-guard";
 
 interface MetadataModalProps {
   open: boolean;
@@ -22,8 +23,8 @@ const CATEGORY_META: {
   dot: string;
 }[] = [
   { value: "all", label: "All", dot: "bg-slate-400" },
-  { value: "ai", label: "AI & C2PA", dot: "bg-fuchsia-500" },
-  { value: "exif", label: "Camera EXIF", dot: "bg-emerald-500" },
+  { value: "ai", label: "AI & C2PA", dot: "bg-[#5235C6]" },
+  { value: "exif", label: "Camera EXIF", dot: "bg-sky-500" },
   { value: "gps", label: "GPS", dot: "bg-amber-500" },
   { value: "file", label: "File & Color", dot: "bg-sky-500" },
 ];
@@ -37,6 +38,8 @@ export function MetadataModal({
   const [filter, setFilter] = useState<FilterValue>("all");
   const [query, setQuery] = useState("");
   const [copied, setCopied] = useState(false);
+
+  useOverlayBackGuard(open, onClose);
 
   useEffect(() => {
     if (!open) return;
@@ -138,7 +141,7 @@ export function MetadataModal({
             >
               {copied ? (
                 <>
-                  <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"/>
+                  <Check className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400"/>
                   <span>Copied!</span>
                 </>
               ) : (
@@ -170,7 +173,7 @@ export function MetadataModal({
                   onClick={() => setFilter(cat.value)}
                   className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors ${
                     active
-                      ? "border-slate-900 bg-slate-900 text-white dark:border-emerald-500 dark:bg-emerald-600"
+                      ? "border-slate-900 bg-slate-900 text-white dark:border-sky-500 dark:bg-sky-600"
                       : "border-slate-200 bg-white text-slate-600 hover:border-slate-400 dark:border-slate-700 dark:bg-[#0B0F19] dark:text-slate-300"
                   }`}
                 >
@@ -201,7 +204,7 @@ export function MetadataModal({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Filter by name or value…"
-              className="w-full rounded-lg border border-slate-300 bg-white py-1.5 pl-8 pr-3 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none dark:border-slate-700 dark:bg-[#0B0F19] dark:text-white"
+              className="w-full rounded-lg border border-slate-300 bg-white py-1.5 pl-8 pr-3 text-xs text-slate-900 focus:border-sky-600 focus:outline-none dark:border-slate-700 dark:bg-[#0B0F19] dark:text-white"
             />
           </div>
         </div>
@@ -234,7 +237,7 @@ export function MetadataModal({
                     </td>
                     <td className="px-4 py-2">
                       {f.strippedOnExport ? (
-                        <span className="inline-flex whitespace-nowrap rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
+                        <span className="inline-flex whitespace-nowrap rounded-full bg-sky-50 px-2 py-0.5 text-[10px] font-semibold text-sky-700 dark:bg-sky-500/10 dark:text-sky-300">
                           Stripped on Export
                         </span>
                       ) : (

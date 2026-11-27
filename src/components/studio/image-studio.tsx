@@ -10,6 +10,9 @@ import {
   ArrowRight,
   Maximize2,
   X,
+  Share2,
+  Copy,
+  Check,
 } from "lucide-react";
 import type {
   ProcessedOutput,
@@ -30,6 +33,7 @@ import { ActivePills } from "./active-pills";
 import { CropCanvas } from "./crop-canvas";
 import { InspectorPanel } from "./inspector-panel";
 import { InfoTooltip } from "@/components/ui/info-tooltip";
+import { useOverlayBackGuard } from "@/hooks/use-overlay-back-guard";
 
 type Nullable<T> = T | null;
 
@@ -89,6 +93,24 @@ export function ImageStudio() {
   const [showOriginalHold, setShowOriginalHold] = useState(false);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [isComparing, setIsComparing] = useState(false);
+  const [isUpscaling, setIsUpscaling] = useState(false);
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const [canShareFiles, setCanShareFiles] = useState(false);
+  const [copiedImage, setCopiedImage] = useState(false);
+
+  useEffect(() => {
+    setCanShareFiles(
+      typeof navigator !== "undefined" &&
+        typeof navigator.canShare === "function" &&
+        typeof navigator.share === "function"
+    );
+  }, []);
+
+  useEffect(() => {
+    if (!copiedImage) return;
+    const t = setTimeout(() => setCopiedImage(false), 2000);
+    return () => clearTimeout(t);
+  }, [copiedImage]);
 
   const outputUrlRef = useRef<Nullable<string>>(null);
   const downloadUrlRef = useRef<Nullable<string>>(null);
@@ -118,6 +140,8 @@ export function ImageStudio() {
   useEffect(() => {
     setIsComparing(false);
   }, [config.outputFormat]);
+
+  useOverlayBackGuard(isLightboxOpen, () => setIsLightboxOpen(false));
 
   const loadIncomingFile = useCallback(async (file: File) => {
     setError(null);
@@ -256,19 +280,28 @@ export function ImageStudio() {
     if (!asset) return;
 
     let cancelled = false;
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
     const timer = setTimeout(async () => {
       setIsProcessing(true);
       setError(null);
       if (config.upscaleFactor > 1) {
         setAiProgress(5);
+        setIsUpscaling(true);
       } else {
         setAiProgress(null);
+        setIsUpscaling(false);
       }
 
       try {
-        const result = await processStudioImage(asset, config, (pct) => {
-          if (!cancelled) setAiProgress(pct);
-        });
+        const result = await processStudioImage(
+          asset,
+          config,
+          (pct) => {
+            if (!cancelled) setAiProgress(pct);
+          },
+          controller.signal
+        );
 
         if (cancelled) {
           safeRevoke(result.url);
@@ -288,7 +321,7 @@ export function ImageStudio() {
         }
         setOutput(result);
       } catch (err) {
-        if (!cancelled) {
+        if (!cancelled && !(err instanceof DOMException && err.name === "AbortError")) {
           setError(
             err instanceof Error
               ? err.message
@@ -298,6 +331,7 @@ export function ImageStudio() {
       } finally {
         if (!cancelled) {
           setIsProcessing(false);
+          setIsUpscaling(false);
           setAiProgress(null);
         }
       }
@@ -305,6 +339,7 @@ export function ImageStudio() {
 
     return () => {
       cancelled = true;
+      controller.abort();
       clearTimeout(timer);
     };
   }, [asset, config]);
@@ -350,6 +385,46 @@ export function ImageStudio() {
     document.body.appendChild(link);
     link.click();
     link.remove();
+  };
+
+  const copyImageToClipboard = async () => {
+    if (!output) return;
+    try {
+      const blob = await (await fetch(output.url)).blob();
+      let png = blob;
+      if (blob.type !== "image/png") {
+        const bmp = await createImageBitmap(blob);
+        const c = document.createElement("canvas");
+        c.width = bmp.width;
+        c.height = bmp.height;
+        const ctx = c.getContext("2d");
+        if (ctx) ctx.drawImage(bmp, 0, 0);
+        png = await new Promise<Blob>((resolve) =>
+          c.toBlob((b) => resolve(b ?? blob), "image/png")
+        );
+      }
+      await navigator.clipboard.write([
+        new ClipboardItem({ "image/png": png }),
+      ]);
+      setCopiedImage(true);
+    } catch {
+      setCopiedImage(false);
+    }
+  };
+
+  const handleShare = async () => {
+    if (!output) return;
+    try {
+      const blob = await (await fetch(output.url)).blob();
+      const file = new File([blob], output.fileName, { type: output.mimeType });
+      if (navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], title: output.fileName });
+        return;
+      }
+    } catch {
+      // fall through to copy
+    }
+    await copyImageToClipboard();
   };
 
   const handleResetAll = () => {
@@ -469,6 +544,8 @@ export function ImageStudio() {
     croppedHeight: croppedDims.height,
     processed: output,
     isProcessing,
+    isUpscaling,
+    onCancelUpscale: () => abortControllerRef.current?.abort(),
     onChangeTab: setActiveTab,
     onUpdateConfig: (updater: (prev: StudioEditConfig) => StudioEditConfig) =>
       setConfig(updater),
@@ -547,7 +624,7 @@ export function ImageStudio() {
                 {formatFileSize(asset.file.size)})
               </span>
               <ArrowRight className="h-3 w-3 text-slate-400"/>
-              <span className="font-semibold text-emerald-700 dark:text-emerald-400">
+              <span className="font-semibold text-[#0284C7] dark:text-[#38BDF8]">
                 {output ? output.outputWidth : targetDims.width}×
                 {output ? output.outputHeight : targetDims.height} (
                 {output ? formatFileSize(output.outputSizeBytes) : "..."})
@@ -564,7 +641,7 @@ export function ImageStudio() {
                 onPointerLeave={() => setShowOriginalHold(false)}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 select-none dark:border-slate-700 dark:bg-[#111622] dark:text-slate-200 dark:hover:bg-slate-800"
               >
-                <Eye className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"/>
+                <Eye className="h-3.5 w-3.5 text-[#0284C7] dark:text-[#38BDF8]"/>
                 <span>
                   {showOriginalHold ? "Showing Original" : "Hold to Compare"}
                 </span>
@@ -593,12 +670,12 @@ export function ImageStudio() {
                 <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-800 shadow-xs dark:border-slate-700 dark:bg-[#111622] dark:text-slate-100">
                   {aiProgress !== null ? (
                     <>
-                      <Sparkles className="h-4 w-4 animate-pulse text-emerald-600 dark:text-emerald-400"/>
+                      <Sparkles className="h-4 w-4 animate-pulse text-[#0284C7] dark:text-[#38BDF8]"/>
                       <span>Neural Super-Resolution... {aiProgress}%</span>
                     </>
                   ) : (
                     <>
-                      <RefreshCw className="h-4 w-4 animate-spin text-emerald-600 dark:text-emerald-400"/>
+                      <RefreshCw className="h-4 w-4 animate-spin text-[#0284C7] dark:text-[#38BDF8]"/>
                       <span>Rendering pixels...</span>
                     </>
                   )}
@@ -635,17 +712,47 @@ export function ImageStudio() {
                 <button
                   type="button"
                   onClick={handleExport}
-                  disabled={isProcessing || config.outputFormat === "base64"}
+                  disabled={isProcessing || isUpscaling || config.outputFormat === "base64"}
                   title={
                     config.outputFormat === "base64"
                       ? "Use Copy Code in the Clean panel for Base64 output"
                       : undefined
                   }
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-emerald-700 dark:disabled:hover:bg-emerald-600"
+                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#0284C7] px-5 py-3 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#0369A1] dark:bg-[#14A2EA] dark:hover:bg-[#0EA5E9] disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-[#0284C7] dark:disabled:hover:bg-[#14A2EA]"
                 >
                   <Download className="h-4 w-4"/>
                   <span>Export</span>
                 </button>
+
+                {output &&
+                  ["original", "jpeg", "png", "webp", "avif"].includes(
+                    config.outputFormat
+                  ) &&
+                  (canShareFiles ? (
+                    <button
+                      type="button"
+                      onClick={handleShare}
+                      disabled={isProcessing || isUpscaling}
+                      className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-45 dark:border-slate-700 dark:bg-[#111622] dark:text-slate-200 dark:hover:bg-slate-800"
+                    >
+                      <Share2 className="h-4 w-4"/>
+                      <span>Share</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={copyImageToClipboard}
+                      disabled={isProcessing || isUpscaling}
+                      className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-45 dark:border-slate-700 dark:bg-[#111622] dark:text-slate-200 dark:hover:bg-slate-800"
+                    >
+                      {copiedImage ? (
+                        <Check className="h-4 w-4 text-[#0284C7] dark:text-[#38BDF8]"/>
+                      ) : (
+                        <Copy className="h-4 w-4"/>
+                      )}
+                      <span>{copiedImage ? "Copied!" : "Copy Image"}</span>
+                    </button>
+                  ))}
 
                 <button
                   type="button"
@@ -692,7 +799,7 @@ export function ImageStudio() {
                 onTouchEnd={() => setIsComparing(false)}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900/80 px-3 py-1.5 text-xs font-semibold text-slate-200 select-none"
               >
-                <Eye className="h-3.5 w-3.5 text-emerald-400"/>
+                <Eye className="h-3.5 w-3.5 text-sky-400"/>
                 <span>{isComparing ? "Showing Original" : "Hold to Compare"}</span>
               </button>
               <button
