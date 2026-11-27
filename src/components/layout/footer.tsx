@@ -1,13 +1,33 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 export function Footer() {
+  const pathname = usePathname();
+
+  const handleSamePageClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    targetPath: string
+  ) => {
+    if (pathname === targetPath) {
+      e.preventDefault();
+      window.history.replaceState(null, "", targetPath);
+      window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+    }
+  };
+
   return (
     <footer className="border-t border-slate-200 bg-white dark:border-slate-800/80 dark:bg-[#0B0F19]">
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
         <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
-              <Link href="/" className="group inline-flex items-center gap-2.5">
+              <Link
+                href="/"
+                onClick={(e) => handleSamePageClick(e, "/")}
+                className="group inline-flex items-center gap-2.5"
+              >
                 <img
                   src="/framorix-logo.svg"
                   alt=""
@@ -43,10 +63,18 @@ export function Footer() {
             aria-label="Footer Navigation"
             className="flex flex-wrap items-center gap-5 text-sm font-medium text-slate-600 dark:text-slate-400"
           >
-            <Link className="transition-colors hover:text-slate-900 dark:hover:text-white" href="/privacy">
+            <Link
+              className="transition-colors hover:text-slate-900 dark:hover:text-white"
+              href="/privacy"
+              onClick={(e) => handleSamePageClick(e, "/privacy")}
+            >
               Privacy Policy
             </Link>
-            <Link className="transition-colors hover:text-slate-900 dark:hover:text-white" href="/terms">
+            <Link
+              className="transition-colors hover:text-slate-900 dark:hover:text-white"
+              href="/terms"
+              onClick={(e) => handleSamePageClick(e, "/terms")}
+            >
               Terms of Use
             </Link>
             <a

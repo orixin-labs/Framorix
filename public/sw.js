@@ -1,4 +1,4 @@
-const CACHE_NAME = "framorix-v2";
+const CACHE_NAME = "framorix-cache-v2";
 const APP_SHELL = ["/", "/manifest.webmanifest", "/framorix-logo.svg"];
 
 self.addEventListener("install", (event) => {

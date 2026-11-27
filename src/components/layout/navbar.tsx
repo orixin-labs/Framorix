@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { ThemeToggle } from "./theme-toggle";
 import { useOverlayBackGuard } from "@/hooks/use-overlay-back-guard";
@@ -13,7 +14,7 @@ const NAV_LINKS = [
   { href: "/#faq", label: "FAQ" },
 ];
 
-const GITHUB_URL = "https://github.com/orixinlabs/framorix";
+const GITHUB_URL = "https://github.com/orixin-labs/framorix";
 const ORIXIN_URL = "https://orixinlabs.com";
 
 function GitHubIcon() {
@@ -31,12 +32,43 @@ function GitHubIcon() {
 export function Navbar() {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const pathname = usePathname();
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
+  useEffect(() => {
+    if (!pathname) return;
+    if (!window.location.hash) {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+      document.documentElement.scrollTop = 0;
+    }
+  }, [pathname]);
+
   useOverlayBackGuard(open, () => setOpen(false));
+
+  const handleNavClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    href: string
+  ) => {
+    document.body.style.overflow = "";
+    document.documentElement.style.overflow = "";
+    if (pathname === "/" && href.startsWith("/#")) {
+      const id = href.split("#")[1];
+      if (id) {
+        e.preventDefault();
+        setOpen(false);
+        requestAnimationFrame(() => {
+          document
+            .getElementById(id)
+            ?.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+        return;
+      }
+    }
+    setOpen(false);
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -64,7 +96,18 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-40 w-full border-b border-slate-200/80 bg-[#F8FAFC]/85 backdrop-blur-md dark:border-slate-800/80 dark:bg-[#0B0F19]/85">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-        <Link className="group flex items-center gap-2.5 focus:outline-none" href="/">
+        <Link
+          className="group flex items-center gap-2.5 focus:outline-none"
+          href="/"
+          onClick={(e) => {
+            if (pathname === "/") {
+              e.preventDefault();
+              window.history.replaceState(null, "", "/");
+              setOpen(false);
+              window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+            }
+          }}
+        >
           <img src="/framorix-logo.svg" alt="" aria-hidden="true" className="h-7 w-7 shrink-0"/>
           <div className="flex items-baseline gap-2">
             <span className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
@@ -155,7 +198,7 @@ export function Navbar() {
                     <Link
                       key={link.href}
                       href={link.href}
-                      onClick={() => setOpen(false)}
+                      onClick={(e) => handleNavClick(e, link.href)}
                       className="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
                     >
                       {link.label}
@@ -166,14 +209,14 @@ export function Navbar() {
                   <div className="flex flex-col gap-1">
                     <Link
                       href="/privacy"
-                      onClick={() => setOpen(false)}
+                      onClick={(e) => handleNavClick(e, "/privacy")}
                       className="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
                     >
                       Privacy Policy
                     </Link>
                     <Link
                       href="/terms"
-                      onClick={() => setOpen(false)}
+                      onClick={(e) => handleNavClick(e, "/terms")}
                       className="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
                     >
                       Terms of Use

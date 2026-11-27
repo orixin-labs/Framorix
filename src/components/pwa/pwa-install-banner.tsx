@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { X } from "lucide-react";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -14,6 +15,7 @@ export function PwaInstallBanner() {
   const [installed, setInstalled] = useState(false);
   const [showIos, setShowIos] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
     setIsMounted(true);
@@ -58,7 +60,7 @@ export function PwaInstallBanner() {
     };
   }, []);
 
-  if (!isMounted || installed) return null;
+  if (!isMounted || installed || dismissed) return null;
 
   const handleInstall = async () => {
     if (deferred) {
@@ -76,10 +78,14 @@ export function PwaInstallBanner() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 sm:px-6 mb-4">
-      <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-white/90 px-4 py-2.5 shadow-2xs dark:border-slate-800/80 dark:bg-[#111622]/90">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <img src="/framorix-logo.svg" alt="" aria-hidden="true" className="h-6 w-6 shrink-0"/>
-          <span className="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200">
+      <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-white/90 px-4 py-2.5 shadow-2xs dark:border-slate-800/80 dark:bg-[#111622]/90">
+        <div className="flex items-center gap-3 flex-1 min-w-0">
+          <img
+            src="/framorix-logo.svg"
+            alt="Framorix"
+            className="w-10 h-10 sm:w-9 sm:h-9 shrink-0 rounded-xl"
+          />
+          <span className="text-xs sm:text-sm font-medium leading-snug text-slate-700 dark:text-slate-200">
             Install Framorix as an app for instant offline access
           </span>
         </div>
@@ -92,9 +98,17 @@ export function PwaInstallBanner() {
           <button
             type="button"
             onClick={handleInstall}
-            className="whitespace-nowrap rounded-lg bg-[#0284C7] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#0369A1] dark:bg-[#14A2EA] dark:hover:bg-[#0EA5E9]"
+            className="shrink-0 whitespace-nowrap rounded-lg bg-[#0284C7] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#0369A1] dark:bg-[#14A2EA] dark:hover:bg-[#0EA5E9]"
           >
             Install App
+          </button>
+          <button
+            type="button"
+            onClick={() => setDismissed(true)}
+            aria-label="Dismiss install banner"
+            className="shrink-0 inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+          >
+            <X className="h-4 w-4"/>
           </button>
         </div>
       </div>

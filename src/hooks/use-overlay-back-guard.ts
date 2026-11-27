@@ -18,9 +18,10 @@ export function useOverlayBackGuard(isOpen: boolean, onClose: () => void) {
 
     return () => {
       window.removeEventListener("popstate", onPop);
-      if (window.history.state && window.history.state.framorixOverlay) {
-        window.history.back();
-      }
+      // Intentionally do NOT call history.back() here: doing so cancels
+      // Next.js <Link> navigations and hash scrolls when a drawer link is
+      // clicked. The pushed marker is harmless and is consumed by the next
+      // back gesture if the user dismisses via the X/backdrop instead.
     };
   }, [isOpen]);
 }
