@@ -94,8 +94,29 @@ export function CropCanvas({
   onChangeCrop,
 }: CropCanvasProps) {
   const stageRef = useRef<Nullable<HTMLDivElement>>(null);
+  const containerRef = useRef<Nullable<HTMLDivElement>>(null);
+  const [box, setBox] = useState<{ w: number; h: number } | null>(null);
   const [dragMode, setDragMode] = useState<DragMode>(null);
   const dragStartRef = useRef<Nullable<DragSnapshot>>(null);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const compute = () => {
+      const rect = el.getBoundingClientRect();
+      const availW = Math.max(1, rect.width - 16);
+      const availH = Math.max(1, rect.height - 16);
+      const scale = Math.min(availW / imageWidth, availH / imageHeight);
+      setBox({
+        w: Math.max(1, Math.round(imageWidth * scale)),
+        h: Math.max(1, Math.round(imageHeight * scale)),
+      });
+    };
+    compute();
+    const ro = new ResizeObserver(compute);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [imageWidth, imageHeight]);
 
   const startDrag = (
     e: React.PointerEvent<HTMLDivElement>,
@@ -247,16 +268,17 @@ export function CropCanvas({
   }, [dragMode, handlePointerMove]);
 
   return (
-    <div className="flex h-full w-full items-center justify-center p-4 select-none">
+    <div ref={containerRef} className="flex h-full w-full items-center justify-center p-2 select-none">
       <div
         ref={stageRef}
-        className="relative inline-block max-h-[420px] max-w-full overflow-hidden rounded-lg shadow-sm"
+        style={box ? { width: box.w, height: box.h } : undefined}
+        className="relative inline-block max-h-full max-w-full overflow-hidden rounded-lg shadow-sm"
       >
         <img
           src={previewUrl}
           alt="Interactive crop workspace"
           draggable={false}
-          className="block max-h-[420px] w-auto max-w-full object-contain pointer-events-none"
+          className="block h-full w-full object-contain pointer-events-none"
         />
 
         <div

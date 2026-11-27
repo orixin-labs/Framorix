@@ -8,6 +8,8 @@ import {
   Eye,
   Sparkles,
   ArrowRight,
+  Maximize2,
+  X,
 } from "lucide-react";
 import type {
   ProcessedOutput,
@@ -85,6 +87,8 @@ export function ImageStudio() {
   const [aiProgress, setAiProgress] = useState<Nullable<number>>(null);
   const [error, setError] = useState<Nullable<string>>(null);
   const [showOriginalHold, setShowOriginalHold] = useState(false);
+  const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+  const [isComparing, setIsComparing] = useState(false);
 
   const outputUrlRef = useRef<Nullable<string>>(null);
   const downloadUrlRef = useRef<Nullable<string>>(null);
@@ -291,6 +295,15 @@ export function ImageStudio() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!isLightboxOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsLightboxOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isLightboxOpen]);
+
   const handleExport = () => {
     if (!output || isProcessing || config.outputFormat === "base64") return;
     const link = document.createElement("a");
@@ -475,7 +488,7 @@ export function ImageStudio() {
       )}
 
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-[#111622]">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50/60 px-4 py-3 sm:px-6 dark:border-slate-800 dark:bg-[#0B0F19]/60">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/60 px-4 py-3 sm:px-6 dark:border-slate-800 dark:bg-[#0B0F19]/60">
           <div className="min-w-0">
             <p
               className="truncate text-sm font-semibold text-slate-900 dark:text-white"
@@ -517,44 +530,54 @@ export function ImageStudio() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12">
-          <div className="relative flex flex-col justify-start bg-slate-100/80 lg:col-span-7 dark:bg-[#080B12]">
-            <div className="relative flex h-[360px] w-full items-center justify-center lg:h-[520px]">
-              {isProcessing && (
-                <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2.5 bg-white/80 backdrop-blur-xs dark:bg-[#0B0F19]/80">
-                  <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-800 shadow-xs dark:border-slate-700 dark:bg-[#111622] dark:text-slate-100">
-                    {aiProgress !== null ? (
-                      <>
-                        <Sparkles className="h-4 w-4 animate-pulse text-emerald-600 dark:text-emerald-400"/>
-                        <span>Neural Super-Resolution... {aiProgress}%</span>
-                      </>
-                    ) : (
-                      <>
-                        <RefreshCw className="h-4 w-4 animate-spin text-emerald-600 dark:text-emerald-400"/>
-                        <span>Rendering pixels...</span>
-                      </>
-                    )}
-                  </div>
-                </div>
-              )}
+          <div className="relative flex h-[320px] w-full items-center justify-center overflow-hidden bg-slate-100/80 p-3 sm:h-[400px] sm:p-5 lg:col-span-7 lg:h-[520px] dark:bg-[#080B12]">
+            {!isProcessing && (
+              <button
+                type="button"
+                onClick={() => setIsLightboxOpen(true)}
+                aria-label="Expand image preview"
+                title="Expand full-screen preview"
+                className="absolute top-3 right-3 z-20 inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200/80 bg-white/90 text-slate-700 shadow-sm backdrop-blur-sm transition hover:bg-white hover:text-slate-950 dark:border-slate-700/80 dark:bg-slate-900/90 dark:text-slate-200 dark:hover:bg-slate-900 dark:hover:text-white"
+              >
+                <Maximize2 className="h-4 w-4"/>
+              </button>
+            )}
 
-              {activeTab === "crop" && transformedPreviewUrl ? (
-                <CropCanvas {...cropCanvasProps}/>
-              ) : (
-                <div className="flex h-full w-full items-center justify-center p-4">
-                  {(showOriginalHold ? asset.objectUrl : output?.url) && (
-                    <img
-                      src={showOriginalHold ? asset.objectUrl : output?.url}
-                      alt={
-                        showOriginalHold
-                          ? "Original uploaded image"
-                          : "Processed clean image"
-                      }
-                      className="max-h-[420px] w-auto max-w-full rounded-lg object-contain shadow-xs"
-                    />
+            {isProcessing && (
+              <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2.5 bg-white/80 backdrop-blur-xs dark:bg-[#0B0F19]/80">
+                <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-800 shadow-xs dark:border-slate-700 dark:bg-[#111622] dark:text-slate-100">
+                  {aiProgress !== null ? (
+                    <>
+                      <Sparkles className="h-4 w-4 animate-pulse text-emerald-600 dark:text-emerald-400"/>
+                      <span>Neural Super-Resolution... {aiProgress}%</span>
+                    </>
+                  ) : (
+                    <>
+                      <RefreshCw className="h-4 w-4 animate-spin text-emerald-600 dark:text-emerald-400"/>
+                      <span>Rendering pixels...</span>
+                    </>
                   )}
                 </div>
-              )}
-            </div>
+              </div>
+            )}
+
+            {activeTab === "crop" && transformedPreviewUrl ? (
+              <CropCanvas {...cropCanvasProps}/>
+            ) : (
+              <div className="flex h-full w-full items-center justify-center">
+                {(showOriginalHold ? asset.objectUrl : output?.url) && (
+                  <img
+                    src={showOriginalHold ? asset.objectUrl : output?.url}
+                    alt={
+                      showOriginalHold
+                        ? "Original uploaded image"
+                        : "Processed clean image"
+                    }
+                    className="max-h-full max-w-full h-auto w-auto rounded-xl object-contain shadow-md select-none transition-opacity duration-150"
+                  />
+                )}
+              </div>
+            )}
           </div>
 
           <div className="flex flex-col justify-between gap-5 border-t border-slate-200 p-4 sm:p-6 lg:col-span-5 lg:border-t-0 lg:border-l dark:border-slate-800">
@@ -592,6 +615,64 @@ export function ImageStudio() {
           </div>
         </div>
       </div>
+
+      {isLightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 flex flex-col bg-slate-950/92 backdrop-blur-md"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Full-screen image preview"
+        >
+          <div className="flex items-center justify-between gap-2 p-3 sm:p-4">
+            <div className="min-w-0">
+              <p
+                className="truncate text-sm font-semibold text-white"
+                title={asset.file.name}
+              >
+                {asset.file.name}
+              </p>
+              <p className="font-mono text-xs text-slate-400">
+                {output
+                  ? `${output.outputWidth}×${output.outputHeight}`
+                  : `${targetDims.width}×${targetDims.height}`}
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onPointerDown={() => setIsComparing(true)}
+                onPointerUp={() => setIsComparing(false)}
+                onPointerLeave={() => setIsComparing(false)}
+                onTouchStart={() => setIsComparing(true)}
+                onTouchEnd={() => setIsComparing(false)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900/80 px-3 py-1.5 text-xs font-semibold text-slate-200 select-none"
+              >
+                <Eye className="h-3.5 w-3.5 text-emerald-400"/>
+                <span>{isComparing ? "Showing Original" : "Hold to Compare"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsLightboxOpen(false)}
+                aria-label="Close preview"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-700 bg-slate-900/80 text-slate-200 transition-colors hover:bg-slate-800"
+              >
+                <X className="h-4 w-4"/>
+              </button>
+            </div>
+          </div>
+          <div
+            className="flex flex-1 items-center justify-center overflow-hidden p-3"
+            onClick={() => setIsLightboxOpen(false)}
+          >
+            <img
+              src={isComparing ? asset.objectUrl : output?.url || asset.objectUrl}
+              alt={isComparing ? "Original uploaded image" : "Processed image"}
+              onClick={(e) => e.stopPropagation()}
+              className="max-h-[82vh] max-w-[94vw] h-auto w-auto rounded-xl object-contain shadow-2xl"
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
