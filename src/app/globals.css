@@ -1,0 +1,54 @@
+@import "tailwindcss";
+@source "../../node_modules/motion-brew/dist";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --admin-bg: #ffffff;
+  --admin-card: #ffffff;
+  --admin-text: #0f172a;
+  --admin-muted: #64748b;
+  --admin-border: rgba(15, 23, 42, 0.14);
+  --admin-accent: #059669;
+  --font-mono: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+}
+
+.dark {
+  --admin-bg: #0b0f19;
+  --admin-card: #111622;
+  --admin-text: #f4f5f7;
+  --admin-muted: #9ca3af;
+  --admin-border: rgba(255, 255, 255, 0.14);
+  --admin-accent: #10b981;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-outfit), system-ui, -apple-system, sans-serif;
+}
+
+code,
+pre,
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+/* FileDrop header: center the "Upload images" heading and hide the
+   top-right format/size counter (keep the dashed-area subtitle intact). */
+.framorix-drop-wrapper div.flex.flex-wrap.items-baseline.justify-between {
+  justify-content: center;
+}
+
+.framorix-drop-wrapper
+  div.flex.flex-wrap.items-baseline.justify-between > p {
+  width: 100%;
+  text-align: center;
+}
+
+.framorix-drop-wrapper
+  div.flex.flex-wrap.items-baseline.justify-between > span {
+  display: none;
+}
