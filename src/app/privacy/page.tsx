@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
@@ -18,7 +17,7 @@ export default function PrivacyPolicyPage() {
           Privacy Policy
         </h1>
         <p className="mt-2 font-mono text-xs text-slate-500 dark:text-slate-400">
-          Last updated: November 27, 2026
+          Last updated: November 28, 2026
         </p>
       </header>
 
@@ -49,7 +48,7 @@ export default function PrivacyPolicyPage() {
             viewed by Orixin Labs servers. The ONNX neural model weights are
             cached in your browser CacheStorage so they download only once, and
             print density headers (JFIF APP0 for JPG, pHYs for PNG) are written
-            locally without any network request.
+            locally on your device.
           </p>
         </section>
 
@@ -60,26 +59,31 @@ export default function PrivacyPolicyPage() {
           <p>
             Framorix sets no HTTP cookies and uses no advertising trackers or
             browser fingerprinting. We do not collect your name, email address,
-            file names, EXIF contents, or copies of your original and edited
-            images. The only data stored locally on your own device is your
-            Light or Dark theme preference in localStorage, plus offline app
-            shell files and ONNX AI model weights in CacheStorage. Once you
-            close or refresh your browser tab, all temporary local memory
-            references (Blob URLs) are cleared immediately.
+            IP address, file names, file sizes, EXIF contents, or copies of your
+            original and edited images. The only data stored locally on your own
+            device is your Light or Dark theme preference in localStorage, plus
+            offline app shell files and ONNX AI model weights in CacheStorage.
+            Once you close or refresh your browser tab, all temporary local
+            memory references (Blob URLs) are cleared immediately. When you are
+            online and export a file, Framorix sends a minimal, cookie-free
+            signal that only increments anonymous aggregate feature counters
+            (such as total images processed) with zero personal identifiers or
+            image data. When used offline, no network request is sent at all.
           </p>
         </section>
 
         <section className="space-y-3">
           <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-            3. Open-Source Verification &amp; Infrastructure Logs
+            3. Open-Source Verification &amp; Infrastructure
           </h2>
           <p>
             Framorix is 100% open-source under the MIT License, allowing anyone
             to inspect the source code on GitHub and verify that no image data
-            leaves the browser. The static application is hosted on Vercel with
-            Cloudflare DNS and uses cookie-free Web Analytics and Speed Insights
-            to measure aggregate page views and Core Web Vitals performance
-            without tracking personal identities or accessing any image files.
+            leaves the browser. The application is hosted on Vercel with
+            Cloudflare DNS, uses cookie-free Vercel Web Analytics and Speed
+            Insights to measure aggregate page views and Core Web Vitals, and
+            stores only anonymous aggregate feature counters in Upstash Redis
+            without logging IP addresses or user identities.
           </p>
         </section>
 

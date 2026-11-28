@@ -26,8 +26,11 @@ import {
   formatFileSize,
   getCroppedDimensions,
   getTransformedDimensions,
+  isFullCrop,
+  isNeutralTransform,
   processStudioImage,
 } from "@/lib/image-engine";
+import { recordProcessedStats, type StatAction } from "@/lib/track-stat";
 import { FileDrop } from "motion-brew/file-drop";
 import { ActivePills } from "./active-pills";
 import { CropCanvas } from "./crop-canvas";
@@ -377,6 +380,25 @@ export function ImageStudio() {
     };
   }, [isLightboxOpen]);
 
+  const buildActiveActions = (): StatAction[] => {
+    const actions: StatAction[] = [];
+    if (config.stripMetadata) {
+      actions.push("ai_label_removed");
+      actions.push("exif_cleaned");
+    }
+    if (config.upscaleFactor > 1) actions.push("ai_upscaled");
+    if (!isFullCrop(config.crop) || !isNeutralTransform(config.transform)) {
+      actions.push("cropped");
+    }
+    if (config.scalePreset !== "1" || config.maxFileSizeKb != null) {
+      actions.push("resized");
+    }
+    if (["base64", "favicon", "svg"].includes(config.outputFormat)) {
+      actions.push("dev_exported");
+    }
+    return actions;
+  };
+
   const handleExport = () => {
     if (!output || isProcessing || config.outputFormat === "base64") return;
     const link = document.createElement("a");
@@ -385,6 +407,7 @@ export function ImageStudio() {
     document.body.appendChild(link);
     link.click();
     link.remove();
+    recordProcessedStats(buildActiveActions());
   };
 
   const copyImageToClipboard = async () => {
@@ -407,6 +430,7 @@ export function ImageStudio() {
         new ClipboardItem({ "image/png": png }),
       ]);
       setCopiedImage(true);
+      recordProcessedStats(buildActiveActions());
     } catch {
       setCopiedImage(false);
     }

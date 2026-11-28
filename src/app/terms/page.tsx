@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Terms of Use",
@@ -18,7 +17,7 @@ export default function TermsOfUsePage() {
           Terms of Use
         </h1>
         <p className="mt-2 font-mono text-xs text-slate-500 dark:text-slate-400">
-          Last updated: November 27, 2026
+          Last updated: November 28, 2026
         </p>
       </header>
 
@@ -30,8 +29,8 @@ export default function TermsOfUsePage() {
           <p>
             Welcome to Framorix (
             <span className="font-mono text-xs">framorix.orixinlabs.com</span>),
-            a free, open-source utility operated by Orixin Labs. By
-            accessing or using this website, you agree to these Terms of Use.
+            a free, open-source utility operated by Orixin Labs. By accessing
+            or using this website, you agree to these Terms of Use.
           </p>
         </section>
 
@@ -79,7 +78,10 @@ export default function TermsOfUsePage() {
             device hardware and browser memory, output dimensions are capped at
             8192 pixels to prevent browser instability. Framorix does not remove
             imperceptible pixel-embedded steganographic watermarks such as Google
-            SynthID. The service is available at https://framorix.orixinlabs.com.
+            SynthID. Public aggregate usage counters displayed on the site are
+            provided purely for informational transparency and may reflect
+            caching delays or exclude offline sessions. The service is available
+            at https://framorix.orixinlabs.com.
           </p>
         </section>
 
