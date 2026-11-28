@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LiveStatsBadge } from "@/components/ui/live-stats-badge";
 
 export function Footer() {
   const pathname = usePathname();
@@ -97,9 +96,8 @@ export function Footer() {
           </nav>
         </div>
 
-        <div className="mt-8 flex flex-col items-start justify-between gap-3 border-t border-slate-100 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center dark:border-slate-800/60 dark:text-slate-500">
-          <span>© 2026 Orixin Labs. All rights reserved.</span>
-          <LiveStatsBadge/>
+        <div className="mt-8 border-t border-slate-100 pt-6 text-xs text-slate-500 dark:border-slate-800/60 dark:text-slate-500">
+          © 2026 Orixin Labs. All rights reserved.
         </div>
       </div>
     </footer>

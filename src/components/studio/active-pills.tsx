@@ -140,7 +140,7 @@ export function ActivePills({
       {pills.map((pill) => (
         <span
           key={pill.id}
-          className="inline-flex items-center gap-1.5 rounded-full border border-[#14A2EA]/25 bg-[#14A2EA]/[0.08] px-2.5 py-1 text-xs font-medium text-[#0369A1] dark:border-[#38BDF8]/25 dark:bg-[#14A2EA]/[0.14] dark:text-[#38BDF8]"
+          className="inline-flex items-center gap-1.5 rounded-full border border-[#14A2EA]/25 bg-[#14A2EA]/8 px-2.5 py-1 text-xs font-medium text-[#0369A1] dark:border-[#38BDF8]/25 dark:bg-[#14A2EA]/14 dark:text-[#38BDF8]"
         >
           <span>{pill.label}</span>
           <button

@@ -676,7 +676,7 @@ export function ImageStudio() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12">
-          <div className="relative flex h-[320px] w-full items-center justify-center overflow-hidden bg-slate-100/80 p-3 sm:h-[400px] sm:p-5 lg:col-span-7 lg:h-[520px] dark:bg-[#080B12]">
+          <div className="relative flex h-80 w-full items-center justify-center overflow-hidden bg-slate-100/80 p-3 sm:h-100 sm:p-5 lg:col-span-7 lg:h-130 dark:bg-[#080B12]">
             {!isProcessing && (
               <button
                 type="button"

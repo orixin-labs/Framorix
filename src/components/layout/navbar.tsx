@@ -169,7 +169,7 @@ export function Navbar() {
         createPortal(
           <div className="lg:hidden">
             <div
-              className="fixed inset-0 z-[9998] bg-slate-950/55 backdrop-blur-sm"
+              className="fixed inset-0 z-9998 bg-slate-950/55 backdrop-blur-sm"
               onClick={() => setOpen(false)}
               aria-hidden="true"
             />
@@ -177,7 +177,7 @@ export function Navbar() {
               role="dialog"
               aria-modal="true"
               aria-label="Menu"
-              className="fixed top-0 right-0 bottom-0 z-[9999] flex w-[60%] min-w-[240px] max-w-[310px] flex-col justify-between border-l border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-[#0B0F19]"
+              className="fixed top-0 right-0 bottom-0 z-9999 flex w-[60%] min-w-60 max-w-77.5 flex-col justify-between border-l border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-[#0B0F19]"
             >
               <div>
                 <div className="flex items-center justify-between">
